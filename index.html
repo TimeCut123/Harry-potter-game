@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Magic of Witches and Wizards</title>
+<meta name="claude:search" content="A magic guild game where you send witches and wizards on tasks to earn coins, and every finished task brings a new character to your guild. Fight monsters in turn-based spell battles, use school weaknesses, and buy potions and upgrades in the shop. Night-sky castle look with hand-drawn hat-wearing characters and cartoon monsters. An idle and RPG style collecting game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright, friendly magic game for young players
+   IDEA a moonlit castle guild hall: job board, monster book and potion shop
+   PICTURE the guild hill, where every witch and wizard you recruit stands under the moon
+   COLOUR midnight violet ground, coin gold, spell pink for actions, five school colours on hats
+   TYPE Uncial Antiqua display + Nunito text
+   LAYOUT title and purse on top, guild scene band, tabs, card grid; phones stack to one column */
+:root{color-scheme:dark;--bg:#160f2e;--bar:#1d1540;--panel:#241a47;--panel2:#30235e;--line:rgba(255,255,255,.14);--ink:#f5f0ff;--muted:#c2b9e0;--gold:#ffc83d;--pink:#ff5fa8;--red:#ff5b6b;--green:#6ee08a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Uncial Antiqua',Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h3{font-family:Nunito,system-ui,sans-serif;font-weight:800;line-height:1.2}
+p{margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px max(4vw,16px) 12px}
+h1{font-size:clamp(26px,4.2vw,44px);text-wrap:balance;max-width:15em}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 7px;font-weight:800;white-space:nowrap}
+.stat small{font-weight:600;color:var(--muted);font-size:13px}
+.ico{width:24px;height:24px;flex:none}
+#scene{height:clamp(150px,19vw,230px)}
+#scene svg{display:block;width:100%;height:100%}
+.tabs{display:flex;gap:4px;padding:0 max(4vw,16px);background:var(--bar);border-block:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;background:none;border:0;color:var(--muted);font:800 16px Nunito,system-ui,sans-serif;min-height:52px;padding:0 16px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pink)}
+.tabs button:hover{color:var(--ink)}
+main{padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
+.lead{color:var(--muted);margin:0 0 16px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.trow{display:flex;gap:12px;align-items:flex-start}
+.trow h3{font-size:18px;flex:1}
+.hat{width:34px;height:34px;flex:none}
+.meta{color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.meta span{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.meta .ico{width:18px;height:18px}
+.chip{display:inline-block;background:color-mix(in srgb,var(--sc,#fff) 20%,transparent);color:var(--sc,#fff);border-radius:999px;padding:1px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.btn{background:var(--pink);color:#2a0b1e;border:0;border-radius:12px;min-height:44px;padding:0 18px;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn.alt{background:var(--gold);color:#2b1a00}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.wide{width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mt{margin-top:auto}
+.worker{display:flex;align-items:center;gap:10px;margin-top:auto}
+.worker .cav{width:48px;height:52px;border-radius:10px}
+.worker>div:nth-child(2){flex:1}
+.bar{height:10px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:inherit;transition:width .2s linear}
+.bar.hp i{background:var(--green)}
+.bar.foe i{background:var(--red)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
+.cav{background:color-mix(in srgb,var(--sc) 28%,var(--panel2));border-radius:14px;display:grid;place-items:end center;overflow:hidden;flex:none}
+.cav svg{width:100%;height:100%;display:block}
+.who{display:flex;gap:14px;align-items:center}
+.who .cav{width:86px;height:94px}
+.who h3{font-size:18px}
+.sline{display:flex;gap:14px;font-size:14px;color:var(--muted)}
+.sline b{color:var(--ink)}
+.status{font-size:14px;color:var(--muted)}
+.status b{color:var(--gold)}
+.mon{width:100%;height:100%;display:block}
+.mpic{height:130px;display:grid;place-items:center}
+.mpic svg{width:130px;height:130px}
+.locked .mpic{filter:grayscale(1) brightness(.5)}
+.locked h3{color:var(--muted)}
+.won{color:var(--green);font-weight:800;font-size:14px}
+.shopico{width:52px;height:52px;flex:none}
+.foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(8,4,20,.75);display:grid;place-items:center;padding:16px;z-index:30}
+.modal[hidden],.arena[hidden]{display:none}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:22px;width:100%;max-width:580px;max-height:calc(100% - 16px);overflow:auto;padding:22px;display:grid;gap:14px}
+.box h2{font-size:clamp(24px,4vw,32px)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pc{display:grid;justify-items:center;gap:2px;background:var(--panel2);border:2px solid transparent;border-radius:14px;padding:10px 6px;color:var(--ink);cursor:pointer;font:inherit;text-align:center}
+.pc:hover{border-color:var(--line)}
+.pc[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel2))}
+.pc .cav{width:72px;height:79px}
+.pc span{font-size:13px;color:var(--muted)}
+.pc em{font-style:normal;font-size:13px;font-weight:800;color:var(--gold)}
+.gain{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;color:var(--gold);flex-wrap:wrap}
+.x2{font-size:14px;background:var(--gold);color:#2b1a00;border-radius:99px;padding:1px 10px}
+.lvup{color:var(--green);font-weight:800}
+.newbie{display:flex;gap:16px;align-items:center;background:var(--panel2);border-radius:18px;padding:14px}
+.newbie .cav{width:110px;height:120px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.newbie h3{font-size:22px;margin:2px 0 6px}
+.muted{color:var(--muted)}
+@keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.arena{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:16px}
+.ar{max-width:820px;margin:0 auto;display:grid;gap:14px}
+.foe{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px}
+.foe h2{font-size:clamp(22px,3.6vw,30px);margin-bottom:6px}
+.party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hero{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px;display:grid;justify-items:center;gap:2px;text-align:center}
+.hero .cav{width:70px;height:77px}
+.hero .bar{width:100%}
+.hero.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+.hero.ko{opacity:.4}
+.hero .num{font-size:13px}
+.ctrl{display:grid;gap:10px}
+.turn{font-size:18px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.acts small{display:block;font-weight:600;font-size:13px;margin-top:-4px}
+.acts .btn{min-height:54px}
+.log{list-style:none;margin:0;padding:12px 16px;background:var(--bar);border-radius:14px;font-size:15px;color:var(--muted);display:grid;gap:3px}
+.log li:first-child{color:var(--ink);font-weight:800}
+.hit{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){.hit,.newbie .cav{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.tabs button{padding:0 10px}.foe{grid-template-columns:110px minmax(0,1fr)}.party{gap:6px}.hero .cav{width:54px;height:60px}.hero b{font-size:14px}.newbie{flex-direction:column;text-align:center}.who .cav{width:72px;height:79px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>The Magic of Witches and Wizards</h1>
+  <div class="stats" aria-live="polite">
+    <span class="stat" title="Coins"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8a10f"/><circle cx="12" cy="12" r="7.5" fill="#ffc83d"/><path d="M12 7.5l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z" fill="#e8a10f"/></svg><span id="coins">0</span><small>coins</small></span>
+    <span class="stat" title="Characters"><svg class="ico" viewBox="0 0 24 24"><path d="M3 19.5Q12 16 21 19.5L19 21H5z" fill="#ff5fa8"/><path d="M5.5 19Q10 13 11.5 3Q13 1.5 14.5 3.5Q14 12 18.5 19z" fill="#ff5fa8"/><path d="M12 9l.7 1.4 1.5.2-1.1 1 .3 1.6-1.4-.8-1.4.8.3-1.6-1.1-1 1.5-.2z" fill="#fff"/></svg><span id="nchars">0</span><small>characters</small></span>
+    <span class="stat" title="Healing potions"><svg class="ico" viewBox="0 0 24 24"><path d="M9 2h6v2h-1v4l5 8a4 4 0 0 1-3.5 6h-7A4 4 0 0 1 5 16l5-8V4H9z" fill="#ff5fa8"/><path d="M7 15h10l.9 1.6A2.6 2.6 0 0 1 15.6 20H8.4a2.6 2.6 0 0 1-2.3-3.4z" fill="#ffb3d6"/></svg><span id="npot">0</span><small>potions</small></span>
+    <span class="stat" title="Monsters beaten"><svg class="ico" viewBox="0 0 24 24"><path d="M3 18L4.5 6l4.5 5 3-7 3 7 4.5-5L21 18z" fill="#ffc83d"/><rect x="3" y="18.5" width="18" height="3" rx="1" fill="#e8a10f"/></svg><span id="ntroph">0</span><small>monsters</small></span>
+  </div>
+</header>
+<div id="scene"></div>
+<nav class="tabs" role="tablist" aria-label="Game sections">
+  <button role="tab" data-tab="tasks" id="t-tasks">Tasks</button>
+  <button role="tab" data-tab="monsters" id="t-monsters">Monsters</button>
+  <button role="tab" data-tab="shop" id="t-shop">Shop</button>
+  <button role="tab" data-tab="chars" id="t-chars">Characters</button>
+</nav>
+<main id="main"></main>
+<div class="modal" id="modal" hidden><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div class="arena" id="arena" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const KEY='mww-save-v1';
+const SCHOOLS={
+  fire:{n:'Fire',c:'#ff6b3d',d:'#a3311a',spell:'Fireball',mod:{atk:3}},
+  frost:{n:'Frost',c:'#5cc8ff',d:'#1d6699',spell:'Ice Shard',mod:{hp:12}},
+  nature:{n:'Nature',c:'#5fd068',d:'#23763a',spell:'Thorn Whip',mod:{mag:4}},
+  storm:{n:'Storm',c:'#b68cff',d:'#5631a8',spell:'Lightning Bolt',mod:{atk:5,hp:-6}},
+  light:{n:'Light',c:'#ffd84d',d:'#a8820e',spell:'Star Burst',mod:{mag:2,atk:1,hp:4}}
+};
+const HEROES=[['Willow Moonbrook','witch','nature'],['Ember Ashwick','wizard','fire'],['Juniper Frostwhistle','witch','frost'],['Thaddeus Thunderquill','wizard','storm'],['Luna Starglow','witch','light'],['Bramble Toadstool','wizard','nature'],['Pip Cinderfizz','witch','fire'],['Orrin Snowmantle','wizard','frost'],['Zara Stormweaver','witch','storm'],['Alaric Dawnbright','wizard','light'],['Hazel Mossbottom','witch','nature'],['Felix Sparkwand','wizard','fire'],['Mabel Icicle','witch','frost'],['Gideon Galeheart','wizard','storm'],['Rosalind Sunpetal','witch','light']];
+const WF=['Tansy','Marigold','Odette','Isolde','Wren','Ivy','Clover','Sable','Posy','Elodie','Nettle','Briony','Saffron','Opal','Fern'];
+const ZF=['Corvin','Silas','Fennick','Cosmo','Hollis','Basil','Perrin','Ambrose','Jasper','Tobias','Quill','Rufus','Barnaby','Cedric','Lysander'];
+const LA=['Moon','Star','Owl','Mist','Raven','Copper','Thistle','Glimmer','Night','Silver','Pumpkin','Comet','Fizz','Candle','Puddle'];
+const LB=['whistle','brook','wick','cloak','bottom','weather','song','hollow','pocket','spark','button','beard','sprout','kettle','shade'];
+const SKIN=['#f6d2b8','#eab48f','#c98e62','#a0673f','#7a4a2a','#f1c7a3'];
+const HAIR=['#2b1d14','#6b3e1f','#c4632b','#e8c26a','#dcdce6','#1f1f2b','#8b5a2b','#b04a7a'];
+const TASKS=[
+  {id:'sweep',name:'Sweep the tower with a flying broom',done:'swept the whole tower',t:5,gold:8,xp:5,school:'storm'},
+  {id:'owls',name:'Feed the hungry owls',done:'fed the hungry owls',t:7,gold:12,xp:6,school:'nature'},
+  {id:'candles',name:'Light the castle candles',done:'lit every castle candle',t:9,gold:18,xp:8,school:'fire'},
+  {id:'icecream',name:'Freeze the ice-cream cellar',done:'froze the ice-cream cellar',t:12,gold:25,xp:10,school:'frost'},
+  {id:'crystal',name:'Polish the crystal ball',done:'polished the crystal ball',t:15,gold:32,xp:12,school:'light'},
+  {id:'potion',name:'Brew a bubbling potion',done:'brewed a bubbling potion',t:20,gold:45,xp:15,school:'fire'},
+  {id:'pixies',name:'Catch the runaway pixies',done:'caught the runaway pixies',t:25,gold:60,xp:18,school:'storm'},
+  {id:'snow',name:'Build a snow fortress',done:'built a snow fortress',t:30,gold:75,xp:22,school:'frost'},
+  {id:'pumpkin',name:'Grow a giant pumpkin',done:'grew a giant pumpkin',t:35,gold:90,xp:25,school:'nature'},
+  {id:'stars',name:'Map the stars from the tower',done:'mapped the stars',t:40,gold:110,xp:30,school:'light'}
+];
+const MONSTERS=[
+  {id:'goblin',name:'Grumble the Goblin',lvl:1,hp:45,atk:5,weak:'fire',gold:30,color:'#86c541',dark:'#4f7d1f',ears:1,teeth:1,eyes:2,eye:'#ffe45c'},
+  {id:'bat',name:'Shadow Bat',lvl:2,hp:65,atk:7,weak:'light',gold:50,color:'#6a55a0',dark:'#3a2a66',wings:1,ears:1,teeth:1,eyes:2,eye:'#ff5b7a'},
+  {id:'spider',name:'Web-Weaver Spider',lvl:3,hp:90,atk:9,weak:'fire',gold:75,color:'#4a4060',dark:'#2a2238',legs:1,eyes:4,eye:'#ff4f6d'},
+  {id:'ghost',name:'Wailing Ghost',lvl:4,hp:115,atk:11,weak:'light',gold:100,color:'#e4ecff',dark:'#9fb0d8',body:'ghost',eyes:2,eye:'#3b3366'},
+  {id:'slime',name:'Giant Bog Slime',lvl:5,hp:145,atk:13,weak:'storm',gold:130,color:'#3fbf9f',dark:'#1d7a64',eyes:1,eye:'#fff'},
+  {id:'golem',name:'Stone Golem',lvl:6,hp:190,atk:15,weak:'nature',gold:170,color:'#9a958c',dark:'#5e5a53',body:'square',eyes:2,eye:'#7fe0ff'},
+  {id:'drake',name:'Ember Drake',lvl:8,hp:240,atk:18,weak:'frost',gold:230,color:'#e0532f',dark:'#8e2a14',wings:1,horns:1,teeth:1,eyes:2,eye:'#ffd84d'},
+  {id:'wraith',name:'Frost Wraith',lvl:9,hp:280,atk:20,weak:'fire',gold:300,color:'#a9dcff',dark:'#4d8fc4',body:'ghost',horns:1,eyes:2,eye:'#1b3f66'},
+  {id:'king',name:'Morgrath the Shadow King',lvl:12,hp:420,atk:24,weak:'light',gold:600,color:'#4a2c7a',dark:'#22113d',wings:1,horns:1,crown:1,teeth:1,eyes:3,eye:'#ff3d6e'}
+];
+const SHOP=[
+  {id:'potion',name:'Healing potion',desc:'Heals a friend by 50 HP during a battle.',cost:()=>25},
+  {id:'wand',name:'Wand upgrade',desc:'Every character hits 2 harder in battle.',cost:()=>60*(st.up.wand+1),lvl:()=>st.up.wand},
+  {id:'broom',name:'Swift broom',desc:'New tasks finish 15% faster.',cost:()=>80*(st.up.broom+1),lvl:()=>st.up.broom,max:4},
+  {id:'cauldron',name:'Golden cauldron',desc:'Tasks pay 25% more coins.',cost:()=>100*(st.up.cauldron+1),lvl:()=>st.up.cauldron},
+  {id:'scroll',name:'Summoning scroll',desc:'A new character joins your guild right away.',cost:()=>120}
+];
+const ICONS={
+  potion:'<path d="M19 4h10v4h-2v9l10 14a8 8 0 0 1-7 13H18a8 8 0 0 1-7-13l10-14V8h-2z" fill="#ff5fa8"/><path d="M13 29h22l3 4a6 6 0 0 1-5 9H15a6 6 0 0 1-5-9z" fill="#ffb3d6"/><circle cx="20" cy="35" r="2" fill="#fff"/>',
+  wand:'<path d="M8 42L32 18" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M8 42l6-6" stroke="#f5f0ff" stroke-width="5" stroke-linecap="round"/><path d="M36 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z" fill="#ffc83d"/>',
+  broom:'<path d="M6 6L28 28" stroke="#a8763c" stroke-width="4" stroke-linecap="round"/><path d="M24 30l6-6 14 12-8 8z" fill="#ffc83d"/><path d="M26 28l14 14M30 26l12 12" stroke="#c9901c" stroke-width="2"/>',
+  cauldron:'<ellipse cx="24" cy="30" rx="17" ry="13" fill="#3a3550"/><ellipse cx="24" cy="19" rx="18" ry="4" fill="#57507a"/><ellipse cx="24" cy="19" rx="14" ry="2.6" fill="#6ee08a"/><circle cx="19" cy="12" r="3" fill="#6ee08a"/><circle cx="28" cy="8" r="2" fill="#6ee08a"/><path d="M12 42l-3 4M36 42l3 4" stroke="#3a3550" stroke-width="4" stroke-linecap="round"/>',
+  scroll:'<rect x="11" y="8" width="26" height="32" fill="#f1e0b0"/><rect x="7" y="5" width="34" height="6" rx="3" fill="#d8b96e"/><rect x="7" y="37" width="34" height="6" rx="3" fill="#d8b96e"/><path d="M16 18h16M16 23h16M16 28h10" stroke="#a8823e" stroke-width="2"/><circle cx="30" cy="31" r="4" fill="#ff5fa8"/>'
+};
+const COIN='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8a10f"/><circle cx="12" cy="12" r="7.5" fill="#ffc83d"/></svg>';
+let st,tab='tasks',battle=null,queue=[],modalOpen=false,pickTask=null,fightId=null,partySel=[];
+
+const fn=c=>c.name.split(' ')[0];
+const charById=id=>st.chars.find(c=>c.id===id);
+const taskDur=t=>Math.round(t.t*1000*(1-.15*st.up.broom));
+const busy=id=>Object.values(st.run).some(r=>r.cid===id);
+const xpNeed=l=>l*20;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function makeChar(name,kind,school){
+  const m=SCHOOLS[school].mod;
+  return {id:st.nextId++,name,kind,school,lvl:1,xp:0,hp:40+(m.hp||0),atk:8+(m.atk||0),mag:6+(m.mag||0),skin:pick(SKIN),hair:pick(HAIR)};
+}
+function recruit(){
+  let c;
+  if(st.heroIdx<HEROES.length){const [n,k,s]=HEROES[st.heroIdx++];c=makeChar(n,k,s)}
+  else{
+    const k=Math.random()<.5?'witch':'wizard';let n,tries=0;
+    do{n=pick(k==='witch'?WF:ZF)+' '+pick(LA)+pick(LB)}while(st.chars.some(x=>x.name===n)&&++tries<40);
+    c=makeChar(n,k,pick(Object.keys(SCHOOLS)));
+  }
+  st.chars.push(c);return c;
+}
+function gainXp(c,x){
+  let ups=0;c.xp+=x;
+  while(c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);c.lvl++;c.hp+=8;c.atk+=2;c.mag+=2;ups++}
+  return ups;
+}
+function fresh(){
+  st={coins:40,chars:[],run:{},nextId:1,heroIdx:0,potions:1,up:{wand:0,broom:0,cauldron:0},beat:{},done:0};
+  for(let i=0;i<3;i++)recruit();
+  st.run.candles={cid:2,start:Date.now()-4000,dur:taskDur(TASKS[2])};
+}
+
+/* drawings */
+function av(c,attrs='class="av"'){
+  const S=SCHOOLS[c.school];
+  const hair=c.kind==='witch'?`<path d="M31 56Q27 88 36 96L44 82H56L64 96Q73 88 69 56Z" fill="${c.hair}"/>`:'';
+  const beard=c.kind==='wizard'?`<path d="M36 67Q37 97 50 106Q63 97 64 67Q57 77 50 77Q43 77 36 67Z" fill="${c.hair}"/>`:'';
+  return `<svg viewBox="0 0 100 110" ${attrs} aria-hidden="true"><path d="M16 112Q20 82 50 80Q80 82 84 112Z" fill="${S.d}"/><path d="M42 81L50 93L58 81Z" fill="${S.c}"/>${hair}<circle cx="50" cy="62" r="16" fill="${c.skin}"/><circle cx="44" cy="62" r="2.3" fill="#1b1230"/><circle cx="56" cy="62" r="2.3" fill="#1b1230"/><circle cx="44.8" cy="61.2" r=".8" fill="#fff"/><circle cx="56.8" cy="61.2" r=".8" fill="#fff"/><circle cx="40" cy="68" r="3" fill="#ff7aa8" opacity=".4"/><circle cx="60" cy="68" r="3" fill="#ff7aa8" opacity=".4"/>${beard}<path d="M45.5 70.5Q50 74 54.5 70.5" stroke="#1b1230" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="49" rx="31" ry="6" fill="${S.d}"/><path d="M31 48Q44 34 50 11Q54 2 61 8Q58 30 69 48Z" fill="${S.c}"/><path d="M50 11Q54 2 61 8Q56 9 53 16Q47 34 40 46L31 48Q44 34 50 11Z" fill="#fff" opacity=".18"/><path d="M32 45Q50 40 68 45L69 49Q50 44 31 49Z" fill="${S.d}"/><path d="M53 25l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#fff" opacity=".95"/></svg>`;
+}
+function hat(school){const S=SCHOOLS[school];return `<svg class="hat" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="33" rx="17" ry="4" fill="${S.d}"/><path d="M9 33Q16 22 19 6Q21 1 25 4Q24 20 31 33Z" fill="${S.c}"/></svg>`}
+function mon(m){
+  const c=m.color,d=m.dark;let g=`<ellipse cx="60" cy="113" rx="36" ry="5" fill="#000" opacity=".35"/>`;
+  if(m.wings)g+=`<path d="M40 62Q6 26 2 64Q16 56 20 74Q30 62 40 76Z" fill="${d}"/><path d="M80 62Q114 26 118 64Q104 56 100 74Q90 62 80 76Z" fill="${d}"/>`;
+  if(m.legs)for(let i=0;i<4;i++){const y=60+i*10;g+=`<path d="M40 ${y}Q20 ${y-16} 6 ${y+14}M80 ${y}Q100 ${y-16} 114 ${y+14}" stroke="${d}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`}
+  if(m.horns)g+=`<path d="M38 42Q26 18 34 8Q40 26 50 34Z" fill="#f4e9d0"/><path d="M82 42Q94 18 86 8Q80 26 70 34Z" fill="#f4e9d0"/>`;
+  if(m.ears)g+=`<path d="M32 56L4 40L34 70Z" fill="${c}"/><path d="M88 56L116 40L86 70Z" fill="${c}"/><path d="M28 56L12 47L30 64Z" fill="${d}"/><path d="M92 56L108 47L90 64Z" fill="${d}"/>`;
+  if(m.body==='ghost')g+=`<path d="M28 108V56Q28 20 60 20Q92 20 92 56V108Q84 98 76 108Q68 98 60 108Q52 98 44 108Q36 98 28 108Z" fill="${c}"/><path d="M76 108Q84 98 92 108V56Q92 30 74 23Q84 40 82 70Z" fill="${d}" opacity=".45"/>`;
+  else if(m.body==='square')g+=`<rect x="24" y="28" width="72" height="80" rx="12" fill="${c}"/><path d="M80 28H84Q96 28 96 40V96Q96 108 84 108H80Z" fill="${d}" opacity=".5"/><path d="M24 72H60M40 28V44M72 80V108" stroke="${d}" stroke-width="2.5"/>`;
+  else g+=`<ellipse cx="60" cy="70" rx="37" ry="39" fill="${c}"/><path d="M70 33Q97 42 97 70Q97 104 64 109Q86 96 86 70Q86 46 70 33Z" fill="${d}" opacity=".45"/>`;
+  g+=`<ellipse cx="45" cy="46" rx="11" ry="6" fill="#fff" opacity=".22"/>`;
+  const ey=m.body==='square'?52:60,big=m.eyes===1;
+  const xs=big?[60]:m.eyes===3?[44,60,76]:m.eyes===4?[42,54,66,78]:[47,73];
+  for(const x of xs)g+=`<circle cx="${x}" cy="${ey}" r="${big?12:m.eyes>2?6:8}" fill="${m.eye}"/><circle cx="${x}" cy="${ey+1}" r="${big?5:3}" fill="#140c22"/>`;
+  g+=m.teeth?`<path d="M42 82Q60 98 78 82Q60 89 42 82Z" fill="#140c22"/><path d="M47 84L50 90L53 85ZM67 85L70 90L73 84Z" fill="#fff"/>`:`<path d="M48 84Q60 92 72 84" stroke="#140c22" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if(m.crown)g+=`<path d="M40 30L43 10L52 22L60 6L68 22L77 10L80 30Z" fill="#ffc83d"/><circle cx="60" cy="22" r="3" fill="#ff3d6e"/>`;
+  return `<svg viewBox="0 0 120 120" class="mon" aria-hidden="true">${g}</svg>`;
+}
+function scene(){
+  let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+  let stars='';for(let i=0;i<80;i++)stars+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*160).toFixed(0)}" r="${(.6+r()*1.8).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.7).toFixed(2)}"/>`;
+  const show=st.chars.slice(-8),W=74,x0=600-show.length*W/2;
+  const folk=show.map((c,i)=>`<ellipse cx="${x0+i*W+W/2}" cy="214" rx="24" ry="4" fill="#000" opacity=".3"/>`+av(c,`x="${x0+i*W}" y="134" width="${W}" height="81"`)).join('');
+  return `<svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Your newest witches and wizards standing on a moonlit hill">
+<rect width="1200" height="240" fill="#160f2e"/>${stars}
+<circle cx="350" cy="70" r="58" fill="#fff1c1" opacity=".08"/><circle cx="350" cy="70" r="36" fill="#fff1c1"/><circle cx="340" cy="60" r="7" fill="#f0dc9e"/><circle cx="362" cy="82" r="5" fill="#f0dc9e"/><circle cx="335" cy="86" r="3" fill="#f0dc9e"/>
+<path d="M0 190Q200 140 420 178T820 168T1200 160V240H0Z" fill="#271a52"/>
+<g fill="#33256a"><rect x="940" y="96" width="44" height="120"/><path d="M932 98L962 42L992 98Z"/><rect x="984" y="126" width="120" height="90"/><path d="M984 126h120v-10h-12v6h-12v-6h-12v6h-12v-6h-12v6h-12v-6h-12v6h-12v-6h-12z"/><rect x="1100" y="78" width="50" height="138"/><path d="M1092 80L1125 18L1158 80Z"/></g>
+<g fill="#ffd27a"><rect x="956" y="118" width="12" height="18" rx="6"/><rect x="1119" y="98" width="12" height="18" rx="6"/><rect x="1026" y="150" width="14" height="22" rx="7"/><rect x="1058" y="150" width="14" height="22" rx="7"/></g>
+<path d="M0 214Q300 194 600 206T1200 198V240H0Z" fill="#3a2a72"/>${folk}</svg>`;
+}
+
+/* views */
+function tasksView(){
+  return `<p class="lead">Send a character on a task. When it is done you earn coins and a new witch or wizard joins your guild. Matching the school on a task pays double.</p><div class="grid">${TASKS.map(t=>{
+    const S=SCHOOLS[t.school],r=st.run[t.id];
+    let foot=`<button class="btn mt" data-send="${t.id}">Send a character</button>`;
+    if(r){const c=charById(r.cid),p=Math.min(1,(Date.now()-r.start)/r.dur);
+      foot=`<div class="worker"><div class="cav" style="--sc:${SCHOOLS[c.school].c}">${av(c)}</div><div><b>${fn(c)}</b> is working<div class="bar"><i id="pb-${t.id}" style="width:${p*100}%"></i></div></div><span class="num" id="pt-${t.id}">${Math.ceil((r.dur-(Date.now()-r.start))/1000)} s</span></div>`}
+    return `<article class="card"><div class="trow">${hat(t.school)}<h3>${t.name}</h3></div><div class="meta"><span>${COIN}${Math.round(t.gold*(1+.25*st.up.cauldron))} coins</span><span>${(taskDur(t)/1000).toFixed(0)} s</span><span>+${t.xp} XP</span><span class="chip" style="--sc:${S.c}">${S.n} ×2</span></div>${foot}</article>`;
+  }).join('')}</div>`;
+}
+function monstersView(){
+  return `<p class="lead">Pick up to three characters and battle! Every monster is weak to one school of magic, and spells from that school hit twice as hard. Beat a monster for the first time and you rescue a new character.</p><div class="grid">${MONSTERS.map((m,i)=>{
+    const open=i===0||st.beat[MONSTERS[i-1].id],W=SCHOOLS[m.weak],n=st.beat[m.id]||0;
+    return `<article class="card ${open?'':'locked'}"><div class="mpic">${mon(m)}</div><h3>${open?m.name:'A hidden monster'}</h3>${open?`<div class="meta"><span>Level ${m.lvl}</span><span>${m.hp} HP</span><span>${COIN}${m.gold}</span><span class="chip" style="--sc:${W.c}">Weak to ${W.n}</span></div>${n?`<p class="won">Beaten ${n} ${n>1?'times':'time'}</p>`:''}<button class="btn mt" data-fight="${m.id}">Fight</button>`:`<p class="muted">Beat ${MONSTERS[i-1].name} to find it.</p>`}</article>`;
+  }).join('')}</div>`;
+}
+function shopView(){
+  return `<p class="lead">Spend your coins on potions and magic upgrades.</p><div class="grid">${SHOP.map(it=>{
+    const cost=it.cost(),maxed=it.max&&it.lvl()>=it.max;
+    return `<article class="card"><div class="trow"><svg class="shopico" viewBox="0 0 48 48" aria-hidden="true">${ICONS[it.id]}</svg><div><h3>${it.name}</h3><p class="muted">${it.desc}</p></div></div><div class="meta">${it.lvl?`<span>Level ${it.lvl()}${it.max?' of '+it.max:''}</span>`:''}${it.id==='potion'?`<span>You have ${st.potions}</span>`:''}</div><button class="btn alt mt" data-buy="${it.id}" ${st.coins<cost||maxed?'disabled':''}>${maxed?'Fully upgraded':`Buy for ${cost} coins`}</button></article>`;
+  }).join('')}</div>`;
+}
+function charsView(){
+  return `<p class="lead">Your guild has ${st.chars.length} characters and has finished ${st.done} ${st.done===1?'task':'tasks'}. Characters level up from tasks and battles.</p><div class="grid">${st.chars.map(c=>{
+    const S=SCHOOLS[c.school],r=Object.entries(st.run).find(([,v])=>v.cid===c.id);
+    const t=r&&TASKS.find(x=>x.id===r[0]);
+    return `<article class="card"><div class="who"><div class="cav" style="--sc:${S.c}">${av(c)}</div><div><h3>${c.name}</h3><span class="chip" style="--sc:${S.c}">${S.n} ${c.kind}</span><p class="muted">Level ${c.lvl}</p></div></div><div class="sline"><span>HP <b>${c.hp}</b></span><span>Attack <b>${c.atk+2*st.up.wand}</b></span><span>Healing <b>${c.mag}</b></span></div><div><span class="status">XP ${c.xp} / ${xpNeed(c.lvl)}</span><div class="bar"><i style="width:${c.xp/xpNeed(c.lvl)*100}%"></i></div></div><p class="status">${t?`Busy: <b>${t.name}</b>`:'Ready for a task or a battle'}</p></article>`;
+  }).join('')}</div><div class="foot"><button class="btn ghost" data-reset>Start a new game</button><span>Your game saves by itself in this browser.</span></div>`;
+}
+function render(){
+  $('#coins').textContent=st.coins;$('#nchars').textContent=st.chars.length;$('#npot').textContent=st.potions;
+  $('#ntroph').textContent=Object.keys(st.beat).length+' / '+MONSTERS.length;
+  $('#scene').innerHTML=scene();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#t-chars').textContent=`Characters (${st.chars.length})`;
+  $('#main').innerHTML={tasks:tasksView,monsters:monstersView,shop:shopView,chars:charsView}[tab]();
+}
+
+/* modals */
+function openModal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;modalOpen=true;const b=$('#mbox button:not([disabled])');if(b)b.focus()}
+function closeModal(){$('#modal').hidden=true;modalOpen=false;pump()}
+function pump(){
+  if(modalOpen||battle||!queue.length)return;
+  const q=queue.shift(),n=q.n,S=SCHOOLS[n.school];
+  let top='<h2>The scroll glows!</h2>';
+  if(q.kind==='task')top=`<h2>Task complete!</h2><p><b>${fn(q.c)}</b> ${q.t.done}.</p><p class="gain">${COIN}+${q.gold} coins${q.match?' <span class="x2">School bonus ×2</span>':''}</p>${q.lv?`<p class="lvup">${fn(q.c)} reached level ${q.c.lvl}!</p>`:''}`;
+  openModal(top+`<div class="newbie"><div class="cav" style="--sc:${S.c}">${av(n)}</div><div><p class="muted">A new ${n.kind} joined your guild</p><h3>${n.name}</h3><span class="chip" style="--sc:${S.c}">${S.n} magic · ${S.spell}</span></div></div><button class="btn wide" data-close>Welcome, ${fn(n)}!</button>`);
+}
+function openPicker(tid){
+  pickTask=tid;const t=TASKS.find(x=>x.id===tid),S=SCHOOLS[t.school];
+  const idle=st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.school===t.school)-(a.school===t.school)||b.lvl-a.lvl);
+  openModal(`<h2>${t.name}</h2><p class="muted">Who should do it? A <b style="color:${S.c}">${S.n}</b> character earns double coins.</p>${idle.length?`<div class="pick">${idle.map(c=>`<button class="pc" data-pick="${c.id}"><div class="cav" style="--sc:${SCHOOLS[c.school].c}">${av(c)}</div><b>${fn(c)}</b><span>${SCHOOLS[c.school].n} · Lv ${c.lvl}</span>${c.school===t.school?'<em>×2 coins</em>':''}</button>`).join('')}</div>`:'<p>Everyone is busy right now. Wait for a task to finish.</p>'}<button class="btn ghost" data-close>Cancel</button>`);
+}
+function startTask(tid,cid){
+  const t=TASKS.find(x=>x.id===tid);if(!t||st.run[tid]||busy(cid))return;
+  st.run[tid]={cid,start:Date.now(),dur:taskDur(t)};save();render();
+}
+function openParty(mid){
+  fightId=mid;const m=MONSTERS.find(x=>x.id===mid);
+  const idle=st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.school===m.weak)-(a.school===m.weak)||b.lvl-a.lvl);
+  partySel=idle.slice(0,3).map(c=>c.id);drawParty();
+}
+function drawParty(){
+  const m=MONSTERS.find(x=>x.id===fightId),W=SCHOOLS[m.weak];
+  const idle=st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.school===m.weak)-(a.school===m.weak)||b.lvl-a.lvl);
+  openModal(`<h2>Battle: ${m.name}</h2><p class="muted">Choose up to 3 characters. ${m.name} is weak to <b style="color:${W.c}">${W.n}</b> magic. Busy characters are away on tasks.</p>${idle.length?`<div class="pick">${idle.map(c=>`<button class="pc" data-toggle="${c.id}" aria-pressed="${partySel.includes(c.id)}"><div class="cav" style="--sc:${SCHOOLS[c.school].c}">${av(c)}</div><b>${fn(c)}</b><span>${SCHOOLS[c.school].n} · Lv ${c.lvl} · ${c.hp} HP</span>${c.school===m.weak?'<em>Super effective</em>':''}</button>`).join('')}</div>`:'<p>Everyone is busy on tasks. Wait for someone to come back.</p>'}<button class="btn" data-go ${partySel.length?'':'disabled'}>Start battle with ${partySel.length} ${partySel.length===1?'character':'characters'}</button><button class="btn ghost" data-close>Not now</button>`);
+}
+
+/* battle */
+function startBattle(){
+  const m=MONSTERS.find(x=>x.id===fightId);
+  partySel=partySel.filter(id=>!busy(id));if(!partySel.length)return;
+  battle={m,hp:m.hp,party:partySel.map(id=>{const c=charById(id);return {id,hp:c.hp,max:c.hp}}),turn:0,log:[`${m.name} blocks the path!`],over:null,lock:false};
+  closeModal();drawBattle();
+}
+const log=t=>battle.log.push(t);
+function drawBattle(fx){
+  const B=battle,m=B.m,W=SCHOOLS[m.weak],ar=$('#arena');ar.hidden=false;
+  let ctr='';
+  if(B.over==='won'){const R=B.result;
+    ctr=`<div class="box" style="max-width:none"><h2>Victory!</h2><p class="gain">${COIN}+${R.gold} coins</p><p>Every hero in the team earned ${R.xp} XP.${R.ups.length?` <span class="lvup">${R.ups.join(', ')} levelled up!</span>`:''}</p>${R.n?`<div class="newbie"><div class="cav" style="--sc:${SCHOOLS[R.n.school].c}">${av(R.n)}</div><div><p class="muted">You rescued a ${R.n.kind} from the lair</p><h3>${R.n.name}</h3><span class="chip" style="--sc:${SCHOOLS[R.n.school].c}">${SCHOOLS[R.n.school].n} magic</span></div></div>`:''}<button class="btn wide" data-leave>Back to the castle</button></div>`}
+  else if(B.over)ctr=`<div class="box" style="max-width:none"><h2>${B.over==='lost'?'Your team fainted':'You got away'}</h2><p class="muted">${B.over==='lost'?'They are safe at home and fully healed. Level them up with tasks, buy potions, and try again.':'Your team flew home on their brooms, safe and sound.'}</p><button class="btn wide" data-leave>Back to the castle</button></div>`;
+  else if(B.lock)ctr=`<p class="turn">${m.name} is attacking…</p>`;
+  else{const c=charById(B.party[B.turn].id),S=SCHOOLS[c.school],a=c.atk+2*st.up.wand,sup=c.school===m.weak;
+    ctr=`<p class="turn"><b>${fn(c)}</b>, it is your turn!</p><div class="acts"><button class="btn" data-act="spell">${S.spell}<small>${sup?(a*2)+' to '+((a+3)*2)+' damage, super effective':a+' to '+(a+3)+' damage'}</small></button><button class="btn alt" data-act="heal">Healing Light<small>heals ${c.mag*2}+ HP</small></button><button class="btn alt" data-act="potion" ${st.potions?'':'disabled'}>Potion<small>${st.potions} left, heals 50</small></button><button class="btn ghost" data-act="run">Run away</button></div>`}
+  ar.innerHTML=`<div class="ar"><div class="foe" id="foe"><div>${mon(m)}</div><div><h2>${m.name}</h2><div class="meta"><span>Level ${m.lvl}</span><span class="chip" style="--sc:${W.c}">Weak to ${W.n}</span></div><div class="bar foe"><i style="width:${B.hp/m.hp*100}%"></i></div><p class="num">${B.hp} / ${m.hp} HP</p></div></div>
+<div class="party">${B.party.map((p,i)=>{const c=charById(p.id);return `<div class="hero ${i===B.turn&&!B.over&&!B.lock?'on':''} ${p.hp<=0?'ko':''}" id="hero-${p.id}"><div class="cav" style="--sc:${SCHOOLS[c.school].c}">${av(c)}</div><b>${fn(c)}</b><div class="bar hp"><i style="width:${p.hp/p.max*100}%"></i></div><span class="num">${p.hp<=0?'Knocked out':p.hp+' / '+p.max}</span></div>`}).join('')}</div>
+<div class="ctrl">${ctr}</div><ol class="log" aria-live="polite">${B.log.slice(-5).reverse().map(l=>`<li>${l}</li>`).join('')}</ol></div>`;
+  if(fx){const e=document.getElementById(fx);if(e){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}}
+  const f=ar.querySelector('.acts .btn,[data-leave]');if(f)f.focus({preventScroll:true});
+}
+function act(type){
+  const B=battle;if(!B||B.lock||B.over)return;
+  const h=B.party[B.turn],c=charById(h.id),S=SCHOOLS[c.school];let fx=null;
+  if(type==='run'){B.over='ran';log('Your team flies away on their brooms!');drawBattle();return}
+  if(type==='spell'){
+    let dmg=c.atk+2*st.up.wand+rnd(4);const sup=c.school===B.m.weak;if(sup)dmg*=2;
+    B.hp=Math.max(0,B.hp-dmg);fx='foe';
+    log(`${fn(c)} casts ${S.spell} for ${dmg} damage.${sup?' Super effective!':''}`);
+  }else{
+    if(type==='potion'){if(st.potions<1)return;st.potions--;save();render()}
+    const tgt=B.party.filter(p=>p.hp>0).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+    const got=Math.min(tgt.max-tgt.hp,type==='potion'?50:c.mag*2+rnd(5));tgt.hp+=got;
+    log(`${fn(c)} ${type==='potion'?'shares a potion':'casts Healing Light'}: ${fn(charById(tgt.id))} gets +${got} HP.`);
+  }
+  if(B.hp<=0){win();return}
+  let n=B.turn+1;while(n<B.party.length&&B.party[n].hp<=0)n++;
+  if(n<B.party.length){B.turn=n;drawBattle(fx);return}
+  B.lock=true;drawBattle(fx);setTimeout(monsterTurn,800);
+}
+function monsterTurn(){
+  const B=battle;if(!B||B.over)return;
+  const tgt=pick(B.party.filter(p=>p.hp>0)),big=Math.random()<.2,nm=fn(charById(tgt.id));
+  let dmg=B.m.atk+rnd(4);if(big)dmg=Math.round(dmg*1.5);
+  tgt.hp=Math.max(0,tgt.hp-dmg);
+  log(big?`${B.m.name} uses a mighty attack! ${nm} loses ${dmg} HP.`:`${B.m.name} attacks ${nm} for ${dmg} damage.`);
+  if(tgt.hp<=0)log(`${nm} is knocked out!`);
+  B.lock=false;
+  if(B.party.every(p=>p.hp<=0)){B.over='lost';log('The whole team is knocked out.');drawBattle();return}
+  B.turn=B.party.findIndex(p=>p.hp>0);drawBattle('hero-'+tgt.id);
+}
+function win(){
+  const B=battle,m=B.m,isNew=!st.beat[m.id];
+  st.beat[m.id]=(st.beat[m.id]||0)+1;st.coins+=m.gold;
+  const xp=m.lvl*10,ups=[];
+  B.party.forEach(p=>{const c=charById(p.id);if(c&&gainXp(c,xp))ups.push(fn(c))});
+  B.result={gold:m.gold,xp,ups,n:isNew?recruit():null};B.over='won';
+  log(`${m.name} is defeated!`);save();render();drawBattle('foe');
+}
+function endBattle(){battle=null;$('#arena').hidden=true;$('#arena').innerHTML='';render();pump()}
+function buy(id){
+  const it=SHOP.find(x=>x.id===id),cost=it.cost();
+  if(st.coins<cost||(it.max&&it.lvl()>=it.max))return;
+  st.coins-=cost;
+  if(id==='potion')st.potions++;
+  else if(id==='scroll')queue.push({kind:'scroll',n:recruit()});
+  else st.up[id]++;
+  save();render();pump();
+}
+
+/* loop */
+function tick(){
+  const now=Date.now();let changed=false;
+  for(const [tid,r] of Object.entries(st.run)){
+    const p=Math.min(1,(now-r.start)/r.dur);
+    const b=document.getElementById('pb-'+tid);if(b)b.style.width=p*100+'%';
+    const tx=document.getElementById('pt-'+tid);if(tx)tx.textContent=Math.max(0,Math.ceil((r.dur-(now-r.start))/1000))+' s';
+    if(p>=1){
+      delete st.run[tid];changed=true;
+      const t=TASKS.find(x=>x.id===tid),c=charById(r.cid);if(!t||!c)continue;
+      const match=c.school===t.school,gold=Math.round(t.gold*(1+.25*st.up.cauldron)*(match?2:1));
+      st.coins+=gold;st.done++;
+      const lv=gainXp(c,t.xp);
+      queue.push({kind:'task',c,t,gold,match,lv,n:recruit()});
+    }
+  }
+  if(changed){save();render();pump()}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.tab){tab=d.tab;render()}
+  else if(d.send)openPicker(d.send);
+  else if(d.pick){const tid=pickTask;closeModalSilently();startTask(tid,+d.pick);pump()}
+  else if('close' in d)closeModal();
+  else if(d.fight)openParty(d.fight);
+  else if(d.toggle){const id=+d.toggle,i=partySel.indexOf(id);if(i>=0)partySel.splice(i,1);else if(partySel.length<3)partySel.push(id);drawParty()}
+  else if('go' in d)startBattle();
+  else if(d.act)act(d.act);
+  else if('leave' in d)endBattle();
+  else if(d.buy)buy(d.buy);
+  else if('reset' in d){
+    if(d.armed){fresh();queue=[];tab='tasks';save();render()}
+    else{d.armed='1';b.textContent='Tap again to erase your game'}
+  }
+});
+function closeModalSilently(){$('#modal').hidden=true;modalOpen=false}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen)closeModal()});
+
+function start(data){
+  let s=data&&Array.isArray(data.chars)?data:null;
+  if(!s){try{const raw=localStorage.getItem(KEY);if(raw)s=JSON.parse(raw)}catch(e){}}
+  if(s&&Array.isArray(s.chars)&&s.chars.length){
+    st=s;st.up=Object.assign({wand:0,broom:0,cauldron:0},st.up||{});st.beat=st.beat||{};st.run=st.run||{};st.done=st.done||0;st.potions=st.potions||0;
+  }else fresh();
+  window.claude?.hot?.snapshot?.(()=>st);
+  render();tick();setInterval(tick,200);
+}
+const hot=window.claude?.hot;
+if(hot&&hot.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+</body>
+</html>
