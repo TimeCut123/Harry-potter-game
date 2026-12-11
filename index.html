@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Magic of Witches and Wizards</title>
-<meta name="claude:search" content="A fan-made Harry Potter style game where you start with Hermione, Harry and Ron, send them on Hogwarts tasks to earn coins, and every finished task brings a new character to your team. Fight magical creatures in turn-based spell battles using house weaknesses, and buy potions and upgrades in the shop. Night-sky castle look with cartoon characters in house robes. An idle and RPG style collecting game.">
+<meta name="claude:search" content="A fan-made Harry Potter style game where you play as Hermione, Harry, Ron or friends you unlock. Walk around a top-down castle, open the chore book in the library, follow a glowing trail and map to a portal, and play the chore yourself as a mini-game, like feeding owls, catching the Golden Snitch or brewing a potion. Each chore earns coins and a new character. Also has turn-based creature battles and a shop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a bright, friendly magic game for young players
-   IDEA a moonlit wizarding school: chore board, creature book and potion shop
-   PICTURE the castle hill, where every witch and wizard you find stands under the moon
+   IDEA a walkable castle: chore book in the library, glowing trails to portals, creature book and shop
+   PICTURE the castle itself, top-down, with you walking through it
    COLOUR midnight violet ground, coin gold, spell pink for actions, four house colours on robes
    TYPE Uncial Antiqua display + Nunito text
-   LAYOUT title and purse on top, guild scene band, tabs, card grid; phones stack to one column */
+   LAYOUT title and purse on top, tabs, the castle view with a heads-up panel; phones stack */
 :root{color-scheme:dark;--bg:#160f2e;--bar:#1d1540;--panel:#241a47;--panel2:#30235e;--line:rgba(255,255,255,.14);--ink:#f5f0ff;--muted:#c2b9e0;--gold:#ffc83d;--pink:#ff5fa8;--red:#ff5b6b;--green:#6ee08a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -28,8 +28,6 @@ h1{font-size:clamp(26px,4.2vw,44px);text-wrap:balance;max-width:15em}
 .stat{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 7px;font-weight:800;white-space:nowrap}
 .stat small{font-weight:600;color:var(--muted);font-size:13px}
 .ico{width:24px;height:24px;flex:none}
-#scene{height:clamp(150px,19vw,230px)}
-#scene svg{display:block;width:100%;height:100%}
 .tabs{display:flex;gap:4px;padding:0 max(4vw,16px);background:var(--bar);border-block:1px solid var(--line);overflow-x:auto}
 .tabs button{flex:none;background:none;border:0;color:var(--muted);font:800 16px Nunito,system-ui,sans-serif;min-height:52px;padding:0 16px;cursor:pointer;border-bottom:3px solid transparent}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pink)}
@@ -79,6 +77,49 @@ main{padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
 .shopico{width:52px;height:52px;flex:none}
 .fan{padding:0 max(4vw,16px) 28px;max-width:1240px;margin:0 auto;color:var(--muted);font-size:13px}
 .foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14px}
+.playbox{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#0d0920}
+#cv{display:block;width:100%;height:clamp(360px,66vh,660px);touch-action:none;cursor:pointer}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.obj{background:rgba(22,15,46,.9);border:1px solid var(--line);border-radius:14px;padding:9px 13px;max-width:430px;font-size:15px;line-height:1.4}
+.obj b{color:var(--gold)}
+.prog{font-weight:800;color:var(--green)}
+.tingle{color:var(--gold);letter-spacing:2px}
+.rec{margin:6px 0 0;padding-left:20px;font-size:14px}
+.rec li.ok{color:var(--green);text-decoration:line-through}
+.rec i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#mini{width:132px;height:90px;border-radius:10px;border:1px solid var(--line);flex:none;image-rendering:pixelated}
+#mini[hidden]{display:none}
+.hudb{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;pointer-events:none}
+.hudb>*{pointer-events:auto}
+.hudb [hidden]{display:none}
+.me{display:flex;align-items:center;gap:8px;background:rgba(22,15,46,.9);border:1px solid var(--line);border-radius:999px;padding:3px 14px 3px 3px;color:var(--ink);font:600 15px Nunito,system-ui,sans-serif;cursor:pointer;min-height:44px}
+.me b{color:var(--gold)}
+.meav{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--sc) 30%,var(--panel2));overflow:hidden;display:block}
+.meav svg{width:100%;height:115%;display:block;margin-top:-2px}
+.btn.dark{background:rgba(22,15,46,.9)}
+.toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(22,15,46,.94);border:1px solid var(--gold);padding:10px 16px;border-radius:14px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:80%}
+.toast.on{opacity:1}
+.flash{position:absolute;inset:0;background:radial-gradient(circle,#fff 0,rgba(255,95,168,.7) 35%,transparent 70%);opacity:0;pointer-events:none}
+.flash.go{animation:flash .8s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.hint{color:var(--muted);font-size:14px;margin:10px 2px 0}
+.youare{color:var(--gold);font-weight:800;font-size:14px;margin-top:auto}
+.card.you{border-color:var(--gold)}
+.box.bookbox{background:#f3e3bf;color:#3a2412;border-color:#c9a86a;max-width:780px}
+.bookbox h2{color:#5a2a12}
+.bookbox .muted{color:#6b4a2f}
+.bookbox .btn.ghost{color:#3a2412;border-color:rgba(90,42,18,.35)}
+.pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 26px;background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(90,42,18,.3) calc(50% - 1px),rgba(90,42,18,.3) calc(50% + 1px),transparent calc(50% + 1px))}
+.chore{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;background:rgba(255,255,255,.4);border:1px solid rgba(90,42,18,.22);border-radius:12px;padding:8px 10px;color:#3a2412;font:inherit;cursor:pointer;min-height:58px}
+.chore:hover{background:rgba(255,255,255,.7)}
+.chore .hat{grid-row:span 2}
+.chore b{font-size:15px;line-height:1.25}
+.chore small{grid-column:2/4;color:#6b4a2f;font-size:13px}
+.chore .cn{font-weight:800;white-space:nowrap;font-size:14px}
+.chore em{font-style:normal;background:#d8343f;color:#fff;border-radius:99px;padding:0 6px;font-size:12px}
+.chore[aria-current=true]{border:2px solid #d8343f;background:rgba(255,255,255,.75)}
+@media(max-width:600px){.pages{grid-template-columns:minmax(0,1fr);background:none}.obj{font-size:14px;padding:8px 10px}#mini{width:88px;height:60px}#cv{height:clamp(360px,62vh,560px)}}
+@media(prefers-reduced-motion:reduce){.flash.go{animation:none}}
 .modal{position:fixed;inset:0;background:rgba(8,4,20,.75);display:grid;place-items:center;padding:16px;z-index:30}
 .modal[hidden],.arena[hidden]{display:none}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:22px;width:100%;max-width:580px;max-height:calc(100% - 16px);overflow:auto;padding:22px;display:grid;gap:14px}
@@ -132,14 +173,25 @@ main{padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
     <span class="stat" title="Monsters beaten"><svg class="ico" viewBox="0 0 24 24"><path d="M3 18L4.5 6l4.5 5 3-7 3 7 4.5-5L21 18z" fill="#ffc83d"/><rect x="3" y="18.5" width="18" height="3" rx="1" fill="#e8a10f"/></svg><span id="ntroph">0</span><small>monsters</small></span>
   </div>
 </header>
-<div id="scene"></div>
 <nav class="tabs" role="tablist" aria-label="Game sections">
-  <button role="tab" data-tab="tasks" id="t-tasks">Tasks</button>
+  <button role="tab" data-tab="play" id="t-play">Play</button>
   <button role="tab" data-tab="monsters" id="t-monsters">Monsters</button>
   <button role="tab" data-tab="shop" id="t-shop">Shop</button>
   <button role="tab" data-tab="chars" id="t-chars">Characters</button>
 </nav>
-<main id="main"></main>
+<main id="main">
+  <section id="playwrap">
+    <div class="playbox">
+      <canvas id="cv" aria-label="The castle. Walk with the arrow keys, or tap where you want to go."></canvas>
+      <div class="hud"><div class="obj" id="obj" aria-live="polite"></div><canvas id="mini" width="132" height="90" aria-hidden="true"></canvas></div>
+      <div class="hudb"><button class="me" id="me" data-choose></button><button class="btn" id="actBtn" data-book hidden>Open the chore book</button><button class="btn ghost dark" id="leaveBtn" data-leavechore hidden>Leave chore</button></div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <p class="hint">Walk with the arrow keys or W A S D, or tap where you want to go. Hold your finger down to steer. Press Space next to the chore book to open it.</p>
+  </section>
+  <section id="panel" hidden></section>
+</main>
 <footer class="fan">A fan-made game for fun. It is not made by or connected with the official Harry Potter books, films or games.</footer>
 <div class="modal" id="modal" hidden><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div class="arena" id="arena" hidden></div>
@@ -148,6 +200,8 @@ main{padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const KEY='mww-save-v2';
 const HOUSES={
   g:{n:'Gryffindor',c:'#ff6b6b',d:'#8c1d24',s:'#f0b83a',spell:'Expelliarmus',mod:{atk:4}},
@@ -210,18 +264,6 @@ const HEROES=[
   ['Regulus Black','s','wizard',L,BK,'short'],
   ['Albus Dumbledore','g','wizard',L,WH,'long',{beard:'long',gl:'half',hat:'#6a3fb0',lvl:6}]
 ];
-const TASKS=[
-  {id:'owls',name:'Feed the owls in the Owlery',done:'fed every owl in the Owlery',t:5,gold:8,xp:5,house:'h'},
-  {id:'gnomes',name:'De-gnome the garden',done:'threw all the gnomes out of the garden',t:7,gold:12,xp:6,house:'g'},
-  {id:'flying',name:'Practise flying on a broomstick',done:'did three loops on a broomstick',t:9,gold:18,xp:8,house:'g'},
-  {id:'library',name:'Study in the library',done:'read a whole shelf of spellbooks',t:12,gold:25,xp:10,house:'r'},
-  {id:'potion',name:'Brew a potion in the dungeons',done:'brewed a perfect potion',t:15,gold:32,xp:12,house:'s'},
-  {id:'mandrakes',name:'Repot the Mandrakes',done:'repotted the screaming Mandrakes',t:20,gold:45,xp:15,house:'h'},
-  {id:'passage',name:'Find a secret passage',done:'found a secret passage',t:25,gold:60,xp:18,house:'s'},
-  {id:'creatures',name:'Help Hagrid with the creatures',done:'helped Hagrid with the creatures',t:30,gold:75,xp:22,house:'h'},
-  {id:'snitch',name:'Catch the Golden Snitch',done:'caught the Golden Snitch',t:35,gold:90,xp:25,house:'g'},
-  {id:'stars',name:'Map the stars from the Astronomy Tower',done:'mapped every star in the sky',t:40,gold:110,xp:30,house:'r'}
-];
 const MONSTERS=[
   {id:'pixie',name:'Cornish Pixie',lvl:1,hp:45,atk:5,weak:'r',gold:30,color:'#3f7bff',dark:'#1f3f99',wings:1,ears:1,teeth:1,eyes:2,eye:'#fff'},
   {id:'grindylow',name:'Grindylow',lvl:2,hp:65,atk:7,weak:'h',gold:50,color:'#4fae8a',dark:'#22664c',horns:1,teeth:1,eyes:2,eye:'#ffe45c'},
@@ -236,25 +278,42 @@ const MONSTERS=[
 const SHOP=[
   {id:'potion',name:'Healing potion',desc:'Heals a friend by 50 HP during a battle.',cost:()=>25},
   {id:'wand',name:'Better wand',desc:'Every character hits 2 harder in battle.',cost:()=>60*(st.up.wand+1),lvl:()=>st.up.wand},
-  {id:'broom',name:'Faster broomstick',desc:'New tasks finish 15% faster.',cost:()=>80*(st.up.broom+1),lvl:()=>st.up.broom,max:4},
-  {id:'cauldron',name:'Golden cauldron',desc:'Tasks pay 25% more coins.',cost:()=>100*(st.up.cauldron+1),lvl:()=>st.up.cauldron},
+  {id:'broom',name:'Swift boots',desc:'You walk 12% faster around the castle.',cost:()=>80*(st.up.broom+1),lvl:()=>st.up.broom,max:4},
+  {id:'cauldron',name:'Golden cauldron',desc:'Chores pay 25% more coins.',cost:()=>100*(st.up.cauldron+1),lvl:()=>st.up.cauldron},
   {id:'owl',name:'Owl invitation',desc:'Send an owl and a new friend joins your team right away.',cost:()=>120}
 ];
 const ICONS={
   potion:'<path d="M19 4h10v4h-2v9l10 14a8 8 0 0 1-7 13H18a8 8 0 0 1-7-13l10-14V8h-2z" fill="#ff5fa8"/><path d="M13 29h22l3 4a6 6 0 0 1-5 9H15a6 6 0 0 1-5-9z" fill="#ffb3d6"/><circle cx="20" cy="35" r="2" fill="#fff"/>',
   wand:'<path d="M8 42L32 18" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M8 42l6-6" stroke="#f5f0ff" stroke-width="5" stroke-linecap="round"/><path d="M36 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z" fill="#ffc83d"/>',
-  broom:'<path d="M6 6L28 28" stroke="#a8763c" stroke-width="4" stroke-linecap="round"/><path d="M24 30l6-6 14 12-8 8z" fill="#ffc83d"/><path d="M26 28l14 14M30 26l12 12" stroke="#c9901c" stroke-width="2"/>',
+  broom:'<path d="M14 5h13v21l12 5q5 2 5 7v2H10V30z" fill="#a8763c"/><path d="M10 40h34v4H10z" fill="#5a3a1a"/><path d="M14 11h13M14 17h13" stroke="#ffc83d" stroke-width="2.5"/>',
   cauldron:'<ellipse cx="24" cy="30" rx="17" ry="13" fill="#3a3550"/><ellipse cx="24" cy="19" rx="18" ry="4" fill="#57507a"/><ellipse cx="24" cy="19" rx="14" ry="2.6" fill="#6ee08a"/><circle cx="19" cy="12" r="3" fill="#6ee08a"/><circle cx="28" cy="8" r="2" fill="#6ee08a"/><path d="M12 42l-3 4M36 42l3 4" stroke="#3a3550" stroke-width="4" stroke-linecap="round"/>',
   owl:'<rect x="5" y="12" width="38" height="26" rx="3" fill="#f1e0b0"/><path d="M5 14L24 28L43 14" stroke="#c9a85e" stroke-width="2" fill="none"/><circle cx="24" cy="28" r="5" fill="#d8343f"/>'
 };
 const COIN='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8a10f"/><circle cx="12" cy="12" r="7.5" fill="#ffc83d"/></svg>';
-let st,tab='tasks',battle=null,queue=[],modalOpen=false,pickTask=null,fightId=null,partySel=[];
+const INGR=[{name:'Blue moonstone',c:'#5cc8ff'},{name:'Green fluxweed',c:'#5fd068'},{name:'Purple mushroom',c:'#b68cff'},{name:'Golden feather',c:'#ffd84d'}];
+const CHORES=[
+  {id:'owls',name:'Feed the owls',place:'the Owlery',portal:'tower',house:'h',gold:20,xp:8,done:'fed every owl in the Owlery',how:'Grab the owl treats from the sack, then feed every owl.',src:'Get the owl treats from the sack first!',got:'You picked up the owl treats!',count:'Owls fed'},
+  {id:'gnomes',name:'De-gnome the garden',place:'the garden',portal:'court',house:'g',gold:25,xp:10,done:'threw every gnome out of the garden',how:'Catch the garden gnomes! They run away, so chase them into a corner.',count:'Gnomes caught'},
+  {id:'flying',name:'Practise flying',place:'the Quidditch pitch',portal:'court',house:'g',gold:25,xp:10,done:'flew through every ring',how:'Fly your broomstick through the rings in order, from 1 to 6.',count:'Rings',wrong:'Fly through ring {n} first!'},
+  {id:'books',name:'Find the lost books',place:'the old archive',portal:'tower',house:'r',gold:30,xp:12,done:'found all the lost books',how:'Find the six lost books, then put them back on the desk.',count:'Books found',goal:'All found! Take them to the desk.'},
+  {id:'potion',name:'Brew a potion',place:'the Potions classroom',portal:'dungeon',house:'s',gold:30,xp:12,done:'brewed a perfect potion',how:'Pick up the ingredients in recipe order, then go to the cauldron.',count:'Ingredients',wrong:'Not yet! The recipe needs the {name} next.',goal:'Now drop everything in the cauldron!'},
+  {id:'mandrakes',name:'Repot the Mandrakes',place:'the greenhouse',portal:'court',house:'h',gold:30,xp:12,done:'repotted every Mandrake',how:'Put on the earmuffs first, then repot all six Mandrakes.',src:'Mandrakes scream! Put on the earmuffs first.',got:'Earmuffs on!',count:'Mandrakes repotted'},
+  {id:'passage',name:'Find a secret passage',place:'the dungeon tunnels',portal:'dungeon',house:'s',gold:35,xp:14,done:'found the secret passage',how:'Touch the loose bricks to find the secret passage. Your map tingles more when you are close.',count:'Bricks checked'},
+  {id:'nifflers',name:'Catch the Nifflers',place:"Hagrid's garden",portal:'court',house:'h',gold:35,xp:14,done:'caught every runaway Niffler',how:'Five Nifflers escaped from Hagrid! Catch them all.',count:'Nifflers caught'},
+  {id:'snitch',name:'Catch the Golden Snitch',place:'the Quidditch pitch',portal:'court',house:'g',gold:45,xp:18,done:'caught the Golden Snitch',how:'Chase the Golden Snitch on your broomstick and grab it!',count:'Snitch caught'},
+  {id:'stars',name:'Map the stars',place:'the Astronomy Tower',portal:'tower',house:'r',gold:40,xp:16,done:'mapped a whole constellation',how:'Walk to the stars in order to draw the constellation.',count:'Stars',wrong:'Go to star {n} first!'}
+];
+const PORTALS={tower:{name:'the West Tower',x:5,y:24},court:{name:'the Courtyard',x:26,y:24},dungeon:{name:'the Dungeons',x:38,y:24}};
+const LECT={x:34,y:6};
+const SOLID=new Set(['#','T','B','L','F','t']);
+const FLOORS='.hwgsden';
+let st,tab='play',battle=null,queue=[],modalOpen=false,fightId=null,partySel=[],G=null,SC=null;
 
 const fn=c=>c.name.split(' ')[0];
 const the=m=>m.proper?m.name:'the '+m.name,The=m=>m.proper?m.name:'The '+m.name;
 const charById=id=>st.chars.find(c=>c.id===id);
-const taskDur=t=>Math.round(t.t*1000*(1-.15*st.up.broom));
-const busy=id=>Object.values(st.run).some(r=>r.cid===id);
+const me=()=>charById(st.player)||st.chars[0];
+const chore=id=>CHORES.find(c=>c.id===id);
 const xpNeed=l=>l*20;
 const allJoined=()=>st.heroIdx>=HEROES.length;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -266,17 +325,11 @@ function recruit(){
   for(let i=1;i<(x.lvl||1);i++)levelUp(c);
   st.chars.push(c);return c;
 }
-function gainXp(c,x){
-  let ups=0;c.xp+=x;
-  while(c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);levelUp(c);ups++}
-  return ups;
-}
+function gainXp(c,x){let ups=0;c.xp+=x;while(c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);levelUp(c);ups++}return ups}
 function fresh(){
-  st={v:2,coins:40,chars:[],run:{},nextId:1,heroIdx:0,potions:1,up:{wand:0,broom:0,cauldron:0},beat:{},done:0};
+  st={v:2,coins:40,chars:[],nextId:1,heroIdx:0,potions:1,up:{wand:0,broom:0,cauldron:0},beat:{},done:0,player:0,quest:null,cdone:{}};
   for(let i=0;i<3;i++)recruit();
-  st.run.flying={cid:2,start:Date.now()-4000,dur:taskDur(TASKS[2])};
 }
-
 /* drawings */
 function av(c,attrs='class="av"'){
   const H=HOUSES[c.house],h=c.hair;
@@ -321,30 +374,280 @@ function mon(m){
   g+=m.teeth?`<path d="M42 82Q60 98 78 82Q60 89 42 82Z" fill="#140c22"/><path d="M47 84L50 90L53 85ZM67 85L70 90L73 84Z" fill="#fff"/>`:`<path d="M48 84Q60 92 72 84" stroke="#140c22" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 120 120" class="mon" aria-hidden="true">${g}</svg>`;
 }
-function scene(){
-  let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
-  let stars='';for(let i=0;i<80;i++)stars+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*160).toFixed(0)}" r="${(.6+r()*1.8).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.7).toFixed(2)}"/>`;
-  const show=st.chars.slice(-8),W=74,x0=600-show.length*W/2;
-  const folk=show.map((c,i)=>`<ellipse cx="${x0+i*W+W/2}" cy="214" rx="24" ry="4" fill="#000" opacity=".3"/>`+av(c,`x="${x0+i*W}" y="134" width="${W}" height="81"`)).join('');
-  return `<svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Your newest witches and wizards standing on a moonlit hill by the castle">
-<rect width="1200" height="240" fill="#160f2e"/>${stars}
-<circle cx="350" cy="70" r="58" fill="#fff1c1" opacity=".08"/><circle cx="350" cy="70" r="36" fill="#fff1c1"/><circle cx="340" cy="60" r="7" fill="#f0dc9e"/><circle cx="362" cy="82" r="5" fill="#f0dc9e"/><circle cx="335" cy="86" r="3" fill="#f0dc9e"/>
-<path d="M0 190Q200 140 420 178T820 168T1200 160V240H0Z" fill="#271a52"/>
-<g fill="#33256a"><rect x="940" y="96" width="44" height="120"/><path d="M932 98L962 42L992 98Z"/><rect x="984" y="126" width="120" height="90"/><path d="M984 126h120v-10h-12v6h-12v-6h-12v6h-12v-6h-12v6h-12v-6h-12v6h-12v-6h-12z"/><rect x="1100" y="78" width="50" height="138"/><path d="M1092 80L1125 18L1158 80Z"/></g>
-<g fill="#ffd27a"><rect x="956" y="118" width="12" height="18" rx="6"/><rect x="1119" y="98" width="12" height="18" rx="6"/><rect x="1026" y="150" width="14" height="22" rx="7"/><rect x="1058" y="150" width="14" height="22" rx="7"/></g>
-<path d="M0 214Q300 194 600 206T1200 198V240H0Z" fill="#3a2a72"/>${folk}</svg>`;
+const imgs={};
+function avImg(c){
+  const k=c.id+c.name;
+  if(!imgs[k]){const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(av(c,'xmlns="http://www.w3.org/2000/svg" width="100" height="110"'));imgs[k]=i}
+  return imgs[k];
 }
 
-/* views */
-function tasksView(){
-  return `<p class="lead">Send a character on a task. When it is done you earn coins and a new friend joins your team. A character from the task's house earns double coins.</p><div class="grid">${TASKS.map(t=>{
-    const H=HOUSES[t.house],r=st.run[t.id];
-    let foot=`<button class="btn mt" data-send="${t.id}">Send a character</button>`;
-    if(r){const c=charById(r.cid),p=Math.min(1,(Date.now()-r.start)/r.dur);
-      foot=`<div class="worker"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><div><b>${fn(c)}</b> is working<div class="bar"><i id="pb-${t.id}" style="width:${p*100}%"></i></div></div><span class="num" id="pt-${t.id}">${Math.ceil((r.dur-(Date.now()-r.start))/1000)} s</span></div>`}
-    return `<article class="card"><div class="trow">${crest(t.house)}<h3>${t.name}</h3></div><div class="meta"><span>${COIN}${Math.round(t.gold*(1+.25*st.up.cauldron))} coins</span><span>${(taskDur(t)/1000).toFixed(0)} s</span><span>+${t.xp} XP</span><span class="chip" style="--sc:${H.c}">${H.n} ×2</span></div>${foot}</article>`;
-  }).join('')}</div>`;
+/* ---------- world maps ---------- */
+function grid(W,H,f){return Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>f(x,y)))}
+function R(m,x,y,w,h,c){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)m[j][i]=c}
+function room(W,H,f){return grid(W,H,(x,y)=>x===0||y===0||x===W-1||y===H-1?'#':f)}
+function schoolMap(){
+  const m=grid(44,30,()=>'#');
+  R(m,1,1,16,10,'h');R(m,3,3,11,1,'T');R(m,3,6,11,1,'T');
+  R(m,26,1,17,10,'w');R(m,27,2,4,1,'B');R(m,32,2,4,1,'B');R(m,37,2,4,1,'B');R(m,27,4,4,1,'B');R(m,37,4,4,1,'B');R(m,28,8,3,1,'T');R(m,38,8,3,1,'T');m[LECT.y][LECT.x]='L';
+  R(m,1,12,42,3,'.');R(m,8,11,3,1,'.');R(m,33,11,3,1,'.');
+  R(m,1,16,9,13,'s');R(m,4,15,3,1,'.');
+  R(m,13,16,18,13,'g');R(m,20,15,4,1,'.');R(m,20,20,3,3,'F');
+  [[15,18],[28,18],[15,26],[28,27],[17,23]].forEach(([x,y])=>m[y][x]='t');
+  R(m,34,16,9,13,'d');R(m,37,15,3,1,'.');
+  return m;
 }
+const pts=(list,type,num)=>list.map(([x,y],i)=>({type,x,y,n:num?i+1:0}));
+const SCENES={
+  owls(){return{m:room(22,14,'s'),mode:'deliver',src:'sack',tgt:'owl',objs:[{type:'sack',x:3,y:11},...pts([[5,1],[10,1],[15,1],[20,4],[20,10],[13,12]],'owl')]}},
+  gnomes(){const m=room(24,15,'g');[[7,4],[16,4],[7,10],[16,10],[12,7]].forEach(([x,y])=>m[y][x]='t');return{m,mode:'catch',tgt:'gnome',movers:{type:'gnome',n:6,speed:95,fear:110}}},
+  flying(){return{m:room(26,16,'g'),mode:'order',tgt:'ring',broom:1,objs:pts([[7,3],[14,2],[21,4],[22,11],[14,13],[7,12]],'ring',1)}},
+  books(){const m=room(22,14,'w');[[4,3,5],[11,3,5],[17,3,3],[4,7,5],[13,7,6],[4,10,5],[13,10,5]].forEach(([x,y,w])=>R(m,x,y,w,1,'B'));
+    const cols=['#d8343f','#3f78d8','#2f9e5b','#f2c230','#b68cff','#ff8c42'];
+    return{m,mode:'collect',tgt:'book',goal:'desk',objs:[...pts([[6,2],[13,4],[18,2],[8,8],[16,8],[15,11]],'book').map((o,i)=>({...o,color:cols[i]})),{type:'desk',x:10,y:12}]}},
+  potion(){const m=room(22,14,'d');R(m,3,1,16,1,'B');const rec=shuffle(INGR.slice()),spots=shuffle([[4,2],[18,2],[19,11],[4,11]]);
+    return{m,mode:'order',tgt:'jar',goal:'cauldron',recipe:rec,objs:[...rec.map((r,i)=>({type:'jar',x:spots[i][0],y:spots[i][1],n:i+1,color:r.c,label:r.name})),{type:'cauldron',x:11,y:7}]}},
+  mandrakes(){const m=room(22,14,'e');R(m,5,4,12,1,'T');R(m,5,9,12,1,'T');return{m,mode:'deliver',src:'muffs',tgt:'pot',objs:[{type:'muffs',x:3,y:11},...pts([[6,3],[11,3],[16,3],[6,10],[11,10],[16,10]],'pot')]}},
+  passage(){const m=room(22,14,'d');R(m,6,1,1,8,'#');R(m,11,5,1,8,'#');R(m,16,1,1,8,'#');const b=pts([[7,2],[5,6],[10,10],[12,9],[15,3],[17,6],[20,10],[13,1]],'brick');b[rnd(b.length)].secret=1;return{m,mode:'search',tgt:'brick',objs:b}},
+  nifflers(){const m=room(24,15,'g');[[8,3],[15,11],[19,4]].forEach(([x,y])=>m[y][x]='t');return{m,mode:'catch',tgt:'niffler',movers:{type:'niffler',n:5,speed:115,fear:130}}},
+  snitch(){return{m:room(26,16,'g'),mode:'catch',tgt:'snitch',broom:1,movers:{type:'snitch',n:1,speed:205,fear:170}}},
+  stars(){return{m:room(22,14,'n'),mode:'order',tgt:'star',objs:pts([[5,10],[7,5],[11,8],[14,3],[17,7],[19,2],[19,11]],'star',1)}}
+};
+function makeWorld(kind,m){return {kind,m,W:m[0].length,H:m.length,objs:[],path:[],trail:[],fx:[],t:0,walk:0,px:0,py:0}}
+function school(at){
+  if(!SC){const m=schoolMap(),w=makeWorld('school',m);SC={m,bg:paint(w),mini:paintMini(w)}}
+  const w=makeWorld('school',SC.m);w.bg=SC.bg;w.mini=SC.mini;
+  const p=at||{x:9,y:8};w.px=p.x*32+16;w.py=p.y*32+16;return w;
+}
+function buildChore(id){
+  const c=chore(id),s=SCENES[id](),w=makeWorld('chore',s.m);
+  Object.assign(w,{id,c,mode:s.mode,src:s.src,tgt:s.tgt,goal:s.goal,recipe:s.recipe,broom:!!s.broom,has:!s.src,goalOn:false,done:false,exit:null});
+  w.arrive={x:2*32+16,y:Math.floor(w.H/2)*32+16};w.px=w.arrive.x;w.py=w.arrive.y;
+  w.objs=(s.objs||[]).map(o=>({...o,x:o.x*32+16,y:o.y*32+16,seed:Math.random()*6}));
+  if(s.movers){const v=s.movers;for(let i=0;i<v.n;i++){let x,y,k=0;do{x=1+rnd(w.W-2);y=1+rnd(w.H-2);k++}while((SOLID.has(w.m[y][x])||Math.hypot(x*32+16-w.arrive.x,y*32+16-w.arrive.y)<220)&&k<300);
+    w.objs.push({type:v.type,x:x*32+16,y:y*32+16,mover:1,speed:v.speed,fear:v.fear,wx:1,wy:0,tt:0,seed:Math.random()*6})}}
+  w.bg=paint(w);return w;
+}
+
+/* ---------- painting ---------- */
+const FL={'.':'#6e6394',h:'#7b4b33',w:'#8f5d3b',g:'#3f8f4a',s:'#5d6479',d:'#3b4a41',e:'#6b4a2f',n:'#151b3d'};
+const BOOKC=['#d8343f','#3f78d8','#2f9e5b','#f2c230','#8a5cf0','#ff8c42','#e8e2cf'];
+function el(g,x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.283);g.fill()}
+function under(m,x,y){for(const [dx,dy] of [[0,1],[-1,0],[1,0],[0,-1],[1,1],[-1,1]]){const c=m[y+dy]&&m[y+dy][x+dx];if(c&&FLOORS.includes(c))return c}return '.'}
+function floorT(g,ch,X,Y,r){
+  g.fillStyle=FL[ch]||FL['.'];g.fillRect(X,Y,32,32);g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=1;
+  if(ch==='h'||ch==='w'){g.beginPath();for(let k=8;k<32;k+=8){g.moveTo(X,Y+k+.5);g.lineTo(X+32,Y+k+.5)}const o=(Y/32)%2*16;g.moveTo(X+o+.5,Y);g.lineTo(X+o+.5,Y+32);g.stroke()}
+  else if(ch==='g'||ch==='e'){for(let k=0;k<4;k++){g.fillStyle=ch==='g'?(r()<.5?'rgba(0,0,0,.1)':'rgba(255,255,255,.08)'):'rgba(0,0,0,.15)';g.fillRect(X+r()*28,Y+r()*28,3,ch==='g'?5:3)}}
+  else if(ch==='n'){if(r()<.6){g.fillStyle=`rgba(255,255,255,${(.3+r()*.5).toFixed(2)})`;g.fillRect(X+r()*30,Y+r()*30,1.6,1.6)}}
+  else{g.strokeRect(X+.5,Y+.5,31,31);if(r()<.3){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(X+3,Y+3,26,26)}if(ch==='d'&&r()<.2)el(g,X+16,Y+16,9,5,'rgba(110,224,138,.14)')}
+}
+function tile(g,m,x,y,r){
+  const ch=m[y][x],X=x*32,Y=y*32;
+  if(ch==='#'){g.fillStyle='#231b3e';g.fillRect(X,Y,32,32);const b=m[y+1]&&m[y+1][x];
+    if(b&&b!=='#'){g.fillStyle='#4a3d7a';g.fillRect(X,Y+12,32,20);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(X,Y+12,32,2);g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.beginPath();g.moveTo(X,Y+22.5);g.lineTo(X+32,Y+22.5);const o=x%2?0:10;g.moveTo(X+6+o+.5,Y+14);g.lineTo(X+6+o+.5,Y+22);g.moveTo(X+20-o+.5,Y+23);g.lineTo(X+20-o+.5,Y+32);g.stroke()}
+    else{g.fillStyle='#2b2250';g.fillRect(X+1,Y+1,30,30)}return}
+  floorT(g,SOLID.has(ch)?under(m,x,y):ch,X,Y,r);
+  if(ch==='T'){g.fillStyle='#4a2612';g.fillRect(X,Y+6,32,22);g.fillStyle='#6b3a1f';g.fillRect(X,Y+4,32,18);g.fillStyle='rgba(255,255,255,.13)';g.fillRect(X,Y+4,32,2);if((x+y)%2)el(g,X+16,Y+13,5,3.5,'#e8e2cf')}
+  else if(ch==='B'){g.fillStyle='#3e2010';g.fillRect(X,Y,32,32);for(let k=0;k<2;k++)for(let i=0;i<5;i++){g.fillStyle=BOOKC[(x*7+i*3+k*5+y)%BOOKC.length];g.fillRect(X+3+i*5.4,Y+3+k*14,4.4,11-(i+k+x)%3)}g.fillStyle='#5a3018';g.fillRect(X,Y+14,32,2);g.fillRect(X,Y+28,32,4)}
+  else if(ch==='L'){g.fillStyle='#4a2612';g.fillRect(X+13,Y+14,6,15);g.fillRect(X+8,Y+27,16,4);g.fillStyle='#6b3a1f';g.fillRect(X+3,Y+9,26,8);g.fillStyle='#f3e3bf';g.fillRect(X+4,Y+2,11,9);g.fillRect(X+17,Y+2,11,9);g.fillStyle='#8c1d24';g.fillRect(X+15,Y+1,2,11);g.fillStyle='rgba(90,42,18,.45)';for(let k=0;k<3;k++){g.fillRect(X+6,Y+4+k*2.5,7,1);g.fillRect(X+19,Y+4+k*2.5,7,1)}}
+  else if(ch==='t'){el(g,X+16,Y+28,13,4,'rgba(0,0,0,.3)');g.fillStyle='#5a3a1f';g.fillRect(X+13,Y+16,6,12);el(g,X+16,Y+11,15,13,'#2f7a3a');el(g,X+11,Y+7,8,7,'#3f9a4a');el(g,X+21,Y+14,6,5,'#246030')}
+}
+function label(g,s,x,y,size){g.font=`800 ${size}px Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='rgba(13,9,32,.85)';g.strokeText(s,x,y);g.fillStyle='#fff';g.fillText(s,x,y)}
+function paint(w){
+  const c=document.createElement('canvas');c.width=w.W*32;c.height=w.H*32;const g=c.getContext('2d');
+  let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
+  for(let y=0;y<w.H;y++)for(let x=0;x<w.W;x++)tile(g,w.m,x,y,r);
+  if(w.kind==='school'){
+    [[2,'g'],[4,'s'],[13,'r'],[15,'h'],[29,'r'],[40,'r']].forEach(([x,h])=>{const H=HOUSES[h],X=x*32+8;g.fillStyle=H.d;g.fillRect(X,12,16,26);g.beginPath();g.moveTo(X,38);g.lineTo(X+8,32);g.lineTo(X+16,38);g.fillStyle=FL[x>20?'w':'h'];g.fill();g.fillStyle=H.c;g.fillRect(X+5,14,6,18)});
+    el(g,688,702,52,14,'rgba(0,0,0,.25)');el(g,688,688,46,44,'#9a96b0');el(g,688,686,38,36,'#3f8fd0');el(g,678,674,16,8,'rgba(255,255,255,.25)');el(g,688,690,8,8,'#c9c5dd');
+    [['Great Hall',8.5,1.5],['Library',34.5,1.5],['Corridor',22,13.5],['West Tower',5.5,16.6],['Courtyard',22,16.6],['Dungeons',38.5,16.6]].forEach(([t,x,y])=>label(g,t,x*32,y*32,15));
+  }
+  return c;
+}
+function paintMini(w){const c=document.createElement('canvas');c.width=w.W;c.height=w.H;const g=c.getContext('2d');for(let y=0;y<w.H;y++)for(let x=0;x<w.W;x++){const ch=w.m[y][x];g.fillStyle=ch==='#'?'#120c26':SOLID.has(ch)?'#3a2a2a':FL[ch];g.fillRect(x,y,1,1)}return c}
+
+/* ---------- moving ---------- */
+const solidPt=(x,y)=>{const tx=Math.floor(x/32),ty=Math.floor(y/32);return tx<0||ty<0||tx>=G.W||ty>=G.H||SOLID.has(G.m[ty][tx])};
+const solidBox=(x,y,r=9)=>solidPt(x-r,y-r)||solidPt(x+r,y-r)||solidPt(x-r,y+r)||solidPt(x+r,y+r);
+function moveBy(dx,dy){let ok=false;if(dx&&!solidBox(G.px+dx,G.py)){G.px+=dx;ok=true}if(dy&&!solidBox(G.px,G.py+dy)){G.py+=dy;ok=true}return ok}
+function bfs(sx,sy,tx,ty){
+  const W=G.W,H=G.H;if(tx<0||ty<0||tx>=W||ty>=H)return null;if(sx===tx&&sy===ty)return [];
+  const prev=new Int32Array(W*H).fill(-1),s0=sy*W+sx,q=[s0];prev[s0]=s0;let found=false;
+  for(let i=0;i<q.length;i++){const cur=q[i],cx=cur%W,cy=(cur/W)|0;if(cx===tx&&cy===ty){found=true;break}
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const ni=ny*W+nx;if(prev[ni]!==-1)continue;if(SOLID.has(G.m[ny][nx])&&!(nx===tx&&ny===ty))continue;prev[ni]=cur;q.push(ni)}}
+  if(!found)return null;const out=[];let c=ty*W+tx;while(c!==s0){out.push({x:c%W,y:(c/W)|0});c=prev[c]}return out.reverse();
+}
+const keys=new Set();let ptr=null,view={w:0,h:0,dpr:1,zoom:1},cam={x:0,y:0},raf=0,last=0,hudCache='';
+function toWorld(cx,cy){const r=$('#cv').getBoundingClientRect();return {x:cam.x+(cx-r.left)/view.zoom,y:cam.y+(cy-r.top)/view.zoom}}
+function tapTo(cx,cy){
+  const w=toWorld(cx,cy),tx=Math.floor(w.x/32),ty=Math.floor(w.y/32);
+  const p=bfs(Math.floor(G.px/32),Math.floor(G.py/32),tx,ty);if(!p)return;
+  if(G.kind==='school'&&tx===LECT.x&&ty===LECT.y)G.autoBook=true;
+  if(p.length&&SOLID.has(G.m[ty][tx]))p.pop();
+  G.path=[{x:Math.floor(G.px/32),y:Math.floor(G.py/32)},...p];
+}
+function burst(x,y){for(let i=0;i<14;i++){const a=Math.random()*6.283,v=60+Math.random()*90;G.fx.push({x,y:y-8,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:.7,c:pick(['#ffd84d','#ff5fa8','#fff','#6fa8ff'])})}}
+let toastT=0;
+function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2400)}
+function flash(){const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function enterChore(id){G=buildChore(id);hudCache='';flash();toast(`Whoosh! You are in ${G.c.place}.`)}
+function backToSchool(portal){const P=PORTALS[portal];G=school({x:P.x,y:P.y-2});hudCache='';flash()}
+
+/* ---------- update ---------- */
+function update(dt){
+  G.t+=dt;
+  const sp=150*(1+.12*st.up.broom)*(G.broom?1.6:1);
+  let mx=0,my=0,moving=false;
+  if(modalOpen||battle){keys.clear();ptr=null;G.path=[]}
+  if(keys.has('l'))mx--;if(keys.has('r'))mx++;if(keys.has('u'))my--;if(keys.has('d'))my++;
+  if(mx||my){G.path=[];const L=Math.hypot(mx,my);moving=moveBy(mx/L*sp*dt,my/L*sp*dt)}
+  else if(ptr&&(ptr.steer||performance.now()-ptr.t0>300)){G.path=[];const w=toWorld(ptr.x,ptr.y),dx=w.x-G.px,dy=w.y-G.py,d=Math.hypot(dx,dy);if(d>8){const s=Math.min(sp*dt,d);moving=moveBy(dx/d*s,dy/d*s)}}
+  else if(G.path.length){const n=G.path[0],dx=n.x*32+16-G.px,dy=n.y*32+16-G.py,d=Math.hypot(dx,dy);if(d<3)G.path.shift();else{const s=Math.min(sp*dt,d);moving=moveBy(dx/d*s,dy/d*s);if(!moving)G.path=[]}}
+  if(moving)G.walk+=dt;else G.walk=0;
+  G.fx=G.fx.filter(p=>(p.life-=dt)>0);for(const p of G.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt}
+  if(G.kind==='school')updSchool();else updChore(dt);
+}
+function updSchool(){
+  const lx=LECT.x*32+16,ly=LECT.y*32+16;G.nearBook=Math.hypot(G.px-lx,G.py-ly)<58;
+  if(G.nearBook&&G.autoBook&&!modalOpen){G.autoBook=false;openBook()}
+  if(st.quest&&!modalOpen){const P=PORTALS[chore(st.quest).portal];if(Math.hypot(G.px-(P.x*32+16),G.py-(P.y*32+16))<20){enterChore(st.quest);return}}
+  const tg=st.quest?PORTALS[chore(st.quest).portal]:LECT,ptx=Math.floor(G.px/32),pty=Math.floor(G.py/32),k=[ptx,pty,tg.x,tg.y].join();
+  if(k!==G.tk){G.tk=k;const p=bfs(ptx,pty,tg.x,tg.y)||[];if(!st.quest)p.pop();G.trail=p}
+}
+const targets=()=>G.objs.filter(o=>o.type===G.tgt);
+const nextT=()=>targets().filter(o=>!o.done).sort((a,b)=>a.n-b.n)[0];
+function moveMover(o,dt){
+  const dx=o.x-G.px,dy=o.y-G.py,d=Math.hypot(dx,dy)||1;
+  o.tt-=dt;if(o.tt<=0){o.tt=(o.type==='snitch'?.25:.5)+Math.random()*.9;const a=Math.random()*6.283;o.wx=Math.cos(a);o.wy=Math.sin(a)}
+  let ax=o.wx,ay=o.wy;const scared=d<o.fear;if(scared){ax+=dx/d*2;ay+=dy/d*2}
+  const L=Math.hypot(ax,ay)||1,s=o.speed*(scared?1:.45)*dt;
+  const nx=o.x+ax/L*s,ny=o.y+ay/L*s;
+  if(!solidBox(nx,o.y,8))o.x=nx;else o.wx=-o.wx;
+  if(!solidBox(o.x,ny,8))o.y=ny;else o.wy=-o.wy;
+}
+function updChore(dt){
+  if(G.exit){if(Math.hypot(G.px-G.exit.x,G.py-G.exit.y)<22&&!modalOpen){st.quest=null;save();backToSchool(G.c.portal)}return}
+  for(const o of G.objs)if(o.mover&&!o.done)moveMover(o,dt);
+  if(modalOpen||G.done)return;
+  for(const o of G.objs){
+    const n=Math.hypot(G.px-o.x,G.py-o.y)<(o.mover?24:26),entered=n&&!o.in;o.in=n;
+    if(!n||G.done)continue;
+    if(o.mover){if(!o.done){o.done=1;burst(o.x,o.y);if(targets().every(t=>t.done))finish()}continue}
+    if(G.mode==='deliver'){
+      if(o.type===G.src&&!G.has){G.has=1;burst(o.x,o.y);toast(G.c.got)}
+      else if(o.type===G.tgt&&!o.done){if(G.has){o.done=1;burst(o.x,o.y);if(targets().every(t=>t.done))finish()}else if(entered)toast(G.c.src)}
+    }else if(G.mode==='collect'){
+      if(o.type===G.tgt&&!o.done){o.done=1;burst(o.x,o.y);if(targets().every(t=>t.done)){G.goalOn=true;toast(G.c.goal)}}
+      else if(o.type===G.goal&&G.goalOn)finish();
+    }else if(G.mode==='order'){
+      if(o.type===G.tgt&&!o.done){const nx=nextT();if(o===nx){o.done=1;burst(o.x,o.y);if(!nextT()){if(G.goal){G.goalOn=true;toast(G.c.goal)}else finish()}}else if(entered)toast(G.c.wrong.replace('{n}',nx.n).replace('{name}',(nx.label||'').toLowerCase()))}
+      else if(o.type===G.goal&&G.goalOn)finish();
+    }else if(G.mode==='search'&&o.type==='brick'&&!o.checked){
+      o.checked=1;if(o.secret){o.open=1;burst(o.x,o.y);toast('You found the secret passage!');finish()}else toast('Just an ordinary brick.');
+    }
+  }
+}
+function finish(){
+  const c=G.c,p=me();G.done=true;
+  const match=p.house===c.house,gold=Math.round(c.gold*(1+.25*st.up.cauldron)*(match?2:1));
+  st.coins+=gold;st.done++;st.cdone[c.id]=(st.cdone[c.id]||0)+1;
+  let lv=gainXp(p,c.xp);const n=recruit();if(!n){levelUp(p);lv++}
+  G.exit={x:G.arrive.x,y:G.arrive.y};
+  queue.push({kind:'chore',c:p,t:c,gold,match,lv,n});save();renderStats();pump();
+}
+
+/* ---------- drawing the world ---------- */
+function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()}
+function heart(g,x,y){g.fillStyle='#ff5fa8';g.beginPath();g.moveTo(x,y+5);g.bezierCurveTo(x-9,y-1,x-5,y-8,x,y-3);g.bezierCurveTo(x+5,y-8,x+9,y-1,x,y+5);g.fill()}
+function ring(g,x,y,r,c,w){g.strokeStyle=c;g.lineWidth=w||2;g.beginPath();g.arc(x,y,r,0,6.283);g.stroke()}
+function portal(g,x,y,t,on){
+  if(!on){g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=2;g.beginPath();g.ellipse(x,y,17,8,0,0,6.283);g.stroke();for(let i=0;i<4;i++)el(g,x+Math.cos(i*1.571)*17,y+Math.sin(i*1.571)*8,2,2,'rgba(255,255,255,.4)');return}
+  const gr=g.createRadialGradient(x,y,2,x,y,32);gr.addColorStop(0,'rgba(255,190,235,.95)');gr.addColorStop(1,'rgba(255,95,168,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,32,16,0,0,6.283);g.fill();
+  const b=g.createLinearGradient(0,y-70,0,y);b.addColorStop(0,'rgba(255,95,168,0)');b.addColorStop(1,'rgba(255,95,168,.4)');g.fillStyle=b;g.fillRect(x-15,y-70,30,70);
+  for(let i=0;i<3;i++){g.strokeStyle=`rgba(255,${130+i*45},230,${.95-i*.25})`;g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,12+i*6+Math.sin(t*5+i)*1.5,6+i*3,0,0,6.283);g.stroke()}
+  for(let i=0;i<5;i++){const a=t*3+i*1.257;el(g,x+Math.cos(a)*21,y+Math.sin(a)*10-4,2,2,'#fff')}
+}
+function drawObj(g,o,t){
+  const x=o.x,y=o.y,b=Math.sin(t*3+o.seed)*2;
+  if(!['ring','star','brick'].includes(o.type))el(g,x,y+11,11,4,'rgba(0,0,0,.28)');
+  switch(o.type){
+    case 'sack':if(G.has)return;ring(g,x,y,17+Math.sin(t*5)*3,'rgba(255,216,77,.8)');g.fillStyle='#a8763c';g.beginPath();g.moveTo(x-12,y+10);g.quadraticCurveTo(x-17,y-6,x-6,y-9);g.lineTo(x+6,y-9);g.quadraticCurveTo(x+17,y-6,x+12,y+10);g.closePath();g.fill();g.fillStyle='#6b4426';g.fillRect(x-7,y-12,14,4);break;
+    case 'owl':g.fillStyle='#6b4426';g.fillRect(x-14,y+8,28,4);el(g,x-8,y,4,8,'#6f6358');el(g,x+8,y,4,8,'#6f6358');el(g,x,y-2,10,12,o.done?'#c9a07a':'#8f8070');el(g,x,y+2,6,6,'#e8dcc8');el(g,x-4,y-7,4,4,'#fff');el(g,x+4,y-7,4,4,'#fff');el(g,x-4,y-7,2,2,'#1a1410');el(g,x+4,y-7,2,2,'#1a1410');g.fillStyle='#ff9a3d';g.beginPath();g.moveTo(x-2,y-4);g.lineTo(x+2,y-4);g.lineTo(x,y);g.fill();
+      if(o.done)heart(g,x,y-24+b);else if(G.has)ring(g,x,y,18+Math.sin(t*5)*2,'rgba(255,216,77,.6)');break;
+    case 'book':if(o.done)return;{const yy=y-6+b*2;el(g,x,yy,15,15,'rgba(255,216,77,.18)');g.fillStyle=o.color;g.fillRect(x-10,yy-7,20,14);g.fillStyle='#f3e3bf';g.fillRect(x-7,yy+4,16,2);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-10,yy-7,3,14)}break;
+    case 'desk':g.fillStyle='#4a2612';g.fillRect(x-22,y-4,44,14);g.fillStyle='#6b3a1f';g.fillRect(x-22,y-10,44,12);targets().filter(o=>o.done).forEach((o,i)=>{g.fillStyle=o.color;g.fillRect(x-18+i*6,y-16,5,8)});if(G.goalOn)ring(g,x,y-4,28+Math.sin(t*5)*3,'rgba(255,216,77,.85)',3);break;
+    case 'muffs':if(G.has)return;ring(g,x,y,17+Math.sin(t*5)*3,'rgba(255,216,77,.8)');g.strokeStyle='#8a5a8a';g.lineWidth=3;g.beginPath();g.arc(x,y-2,9,Math.PI,0);g.stroke();el(g,x-9,y+2,5,6,'#ff8fc8');el(g,x+9,y+2,5,6,'#ff8fc8');break;
+    case 'pot':if(o.done){el(g,x-5,y-14,4,8,'#4caf50');el(g,x+5,y-14,4,8,'#4caf50');el(g,x,y-17,4,9,'#6ee08a')}else{el(g,x,y-9,9,3,'#c9b24a');if(G.has)ring(g,x,y,18+Math.sin(t*5)*2,'rgba(255,216,77,.6)')}
+      g.fillStyle='#c0603a';g.beginPath();g.moveTo(x-10,y-5);g.lineTo(x+10,y-5);g.lineTo(x+7,y+10);g.lineTo(x-7,y+10);g.fill();g.fillStyle='#d97a50';g.fillRect(x-11,y-8,22,4);break;
+    case 'ring':{const nx=nextT(),on=o===nx;ring(g,x,y,17,o.done?'rgba(255,200,61,.25)':on?`rgba(255,216,77,${(.7+.3*Math.sin(t*6)).toFixed(2)})`:'#b9a46a',on?6:4);if(!o.done)label(g,String(o.n),x,y,14)}break;
+    case 'jar':if(o.done)return;g.fillStyle='rgba(220,235,255,.35)';g.fillRect(x-8,y-12,16,22);g.fillStyle=o.color;g.fillRect(x-7,y-3,14,12);g.fillStyle='#a8763c';g.fillRect(x-5,y-15,10,4);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.strokeRect(x-8.5,y-12.5,17,23);break;
+    case 'cauldron':el(g,x,y+2,18,14,'#2a2633');el(g,x,y-8,17,5,'#4a4560');el(g,x,y-8,14,3.5,G.goalOn?'#6ee08a':'#3f5a48');if(G.goalOn){ring(g,x,y-2,28+Math.sin(t*5)*3,'rgba(110,224,138,.85)',3);for(let i=0;i<3;i++)el(g,x-6+i*6,y-12-((t*20+i*7)%14),2.5,2.5,'#9ff0b4')}break;
+    case 'star':{const nx=nextT(),on=o===nx;if(o.done)el(g,x,y,16,16,'rgba(255,216,77,.25)');star(g,x,y,o.done?13:11);g.fillStyle=o.done?'#ffd84d':on?`rgba(255,255,255,${(.6+.4*Math.sin(t*6)).toFixed(2)})`:'rgba(255,255,255,.45)';g.fill();if(!o.done)label(g,String(o.n),x,y+20,13)}break;
+    case 'gnome':{const w=Math.sin(t*18+o.seed);g.fillStyle='#6b4426';g.fillRect(x-5,y+4+w*2,3,6);g.fillRect(x+2,y+4-w*2,3,6);el(g,x-10,y-6,4,3,'#b07a4a');el(g,x+10,y-6,4,3,'#b07a4a');el(g,x,y-2,9,11,'#b07a4a');el(g,x-3,y-6,1.6,1.6,'#1a1410');el(g,x+3,y-6,1.6,1.6,'#1a1410');el(g,x,y-2,2.5,2,'#8a5a32');g.strokeStyle='#1a1410';g.lineWidth=1.2;g.beginPath();g.moveTo(x-5,y-9);g.lineTo(x-1,y-8);g.moveTo(x+5,y-9);g.lineTo(x+1,y-8);g.stroke()}break;
+    case 'niffler':{const f=o.wx<0?-1:1;el(g,x,y-2,12,9,'#1e1b22');el(g,x-3*f,y-6,5,3,'#3a3440');el(g,x+11*f,y-3,6,3.5,'#e88aa0');el(g,x+5*f,y-6,1.5,1.5,'#fff');el(g,x-6*f,y+3,3,3,'#ffc83d')}break;
+    case 'snitch':{const f=Math.sin(t*40)*.6;g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(x-9,y-10,9,3,-.3+f,0,6.283);g.fill();g.beginPath();g.ellipse(x+9,y-10,9,3,.3-f,0,6.283);g.fill();el(g,x,y-8,6,6,'#ffc83d');el(g,x-2,y-10,2,2,'#fff3b0')}break;
+    case 'brick':if(o.open){el(g,x,y,20,20,'rgba(182,140,255,.3)');g.fillStyle='#0b0910';g.beginPath();g.arc(x,y-2,12,Math.PI,0);g.lineTo(x+12,y+10);g.lineTo(x-12,y+10);g.fill()}
+      else{g.fillStyle=o.checked?'#45414e':'#7d7488';g.fillRect(x-10,y-7,20,14);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.strokeRect(x-9.5,y-6.5,19,13);if(!o.checked){star(g,x+8,y-8,4);g.fillStyle=`rgba(255,216,77,${(.5+.4*Math.sin(t*4+o.seed)).toFixed(2)})`;g.fill()}}break;
+  }
+}
+function drawMe(g,t){
+  const p=me(),img=avImg(p),bob=G.walk?Math.abs(Math.sin(G.walk*11))*3:0,lift=G.broom?8+Math.sin(t*4)*2:0;
+  el(g,G.px,G.py+10,13,4,'rgba(0,0,0,.3)');
+  if(G.broom){g.strokeStyle='#a8763c';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(G.px-20,G.py+4-lift);g.lineTo(G.px+18,G.py-lift);g.stroke();g.fillStyle='#ffc83d';g.beginPath();g.moveTo(G.px-18,G.py+4-lift);g.lineTo(G.px-30,G.py-2-lift);g.lineTo(G.px-30,G.py+12-lift);g.fill()}
+  if(img.complete&&img.naturalWidth)g.drawImage(img,G.px-20,G.py-34-bob-lift,40,44);else el(g,G.px,G.py-12,12,16,HOUSES[p.house].c);
+  label(g,fn(p),G.px,G.py-42-bob-lift,12);
+}
+function draw(){
+  const cv=$('#cv');if(!view.w)return;const g=cv.getContext('2d'),Z=view.zoom,D=view.dpr,t=G.t;
+  const vw=view.w/Z,vh=view.h/Z,MW=G.W*32,MH=G.H*32;
+  cam.x=MW<=vw?(MW-vw)/2:clamp(G.px-vw/2,0,MW-vw);cam.y=MH<=vh?(MH-vh)/2:clamp(G.py-vh/2,0,MH-vh);
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d0920';g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(Z*D,0,0,Z*D,-cam.x*Z*D,-cam.y*Z*D);g.drawImage(G.bg,0,0);
+  if(G.kind==='school'){
+    [[3,11],[13,11],[21,11],[29,11],[40,11],[2,15],[8,15],[35,15,1],[41,15,1]].forEach(([x,y,gr])=>{const X=x*32+16,Y=y*32+16,f=1+Math.sin(t*14+x)*.12;g.fillStyle='#3a2a1a';g.fillRect(X-2,Y,4,9);el(g,X,Y-4*f,4*f,7*f,gr?'#6ee08a':'#ff9a3d');el(g,X,Y-2*f,2.2,4*f,gr?'#d8ffe0':'#ffe48a')});
+    [[2.5,2],[5,2.2],[8,1.8],[11,2.1],[14.5,2],[4,5],[7.5,4.8],[11,5.1],[15,5],[3,8.5],[13,8.6]].forEach(([x,y],i)=>{const X=x*32,Y=y*32+Math.sin(t*1.5+i)*3;g.fillStyle='#f3ead8';g.fillRect(X-2,Y,4,10);el(g,X,Y-3,2.2,3.6+Math.sin(t*12+i)*.5,'#ffd27a')});
+    const q=st.quest&&chore(st.quest);
+    for(const k in PORTALS){const P=PORTALS[k];portal(g,P.x*32+16,P.y*32+16,t,q&&q.portal===k)}
+    G.trail.forEach((n,i)=>el(g,n.x*32+16,n.y*32+16,3.5,3.5,`rgba(255,216,77,${(.3+.7*Math.max(0,Math.sin(t*5-i*.5))).toFixed(2)})`));
+    if(!q){const X=LECT.x*32+16,Y=LECT.y*32+16;ring(g,X,Y,24+Math.sin(t*4)*3,'rgba(255,216,77,.85)',3);el(g,X,Y-34+Math.sin(t*4)*2,9,9,'#ffd84d');g.fillStyle='#2b1a00';g.font='900 14px Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('!',X,Y-34+Math.sin(t*4)*2)}
+  }else{
+    if(G.tgt==='star'){const d=targets().filter(o=>o.done).sort((a,b)=>a.n-b.n);if(d.length>1){g.strokeStyle='rgba(255,216,77,.75)';g.lineWidth=3;g.beginPath();d.forEach((o,i)=>i?g.lineTo(o.x,o.y):g.moveTo(o.x,o.y));g.stroke()}}
+    if(G.exit)portal(g,G.exit.x,G.exit.y,t,true);
+  }
+  const list=G.objs.filter(o=>!(o.done&&o.mover));list.push({type:'me',y:G.py+.1});list.sort((a,b)=>a.y-b.y);
+  for(const o of list)o.type==='me'?drawMe(g,t):drawObj(g,o,t);
+  for(const p of G.fx)el(g,p.x,p.y,2.5,2.5,p.c);
+  drawMini();
+}
+function drawMini(){
+  const mc=$('#mini');if(G.kind!=='school'){mc.hidden=true;return}mc.hidden=false;
+  const g=mc.getContext('2d'),sx=mc.width/G.W,sy=mc.height/G.H,q=st.quest&&chore(st.quest),tg=q?PORTALS[q.portal]:LECT;
+  g.imageSmoothingEnabled=false;g.drawImage(G.mini,0,0,mc.width,mc.height);
+  el(g,(tg.x+.5)*sx,(tg.y+.5)*sy,4+Math.sin(G.t*6)*1.5,4+Math.sin(G.t*6)*1.5,q?'#ff5fa8':'#ffd84d');
+  el(g,G.px/32*sx,G.py/32*sy,3,3,'#fff');
+}
+function hud(){
+  let h;
+  if(G.kind==='school'){const q=st.quest&&chore(st.quest);
+    h=q?`Your chore: <b>${q.name}</b>. Follow the glowing trail to the portal in ${PORTALS[q.portal].name}, then step into it.`:'Go to the <b>Library</b> and open the chore book. Follow the glowing trail!';}
+  else{const c=G.c,T=targets(),dn=T.filter(o=>o.done||o.checked).length;
+    h=`<b>${c.name}</b> in ${c.place}<br>`;
+    if(G.done)h+='Chore complete! Walk into the portal to go back to school.';
+    else{h+=c.how+`<br><span class="prog">${c.count}: ${dn} / ${T.length}</span>`;
+      if(G.recipe)h+=`<ol class="rec">${G.recipe.map((r,i)=>`<li${T.find(o=>o.n===i+1).done?' class="ok"':''}><i style="background:${r.c}"></i>${r.name}</li>`).join('')}</ol>`;
+      if(G.mode==='search'){const s=T.find(o=>o.secret),lv=clamp(5-Math.floor(Math.hypot(G.px-s.x,G.py-s.y)/110),1,5);h+=`<br>Map tingle: <span class="tingle">${'★'.repeat(lv)}${'☆'.repeat(5-lv)}</span>`}}}
+  if(h!==hudCache){hudCache=h;$('#obj').innerHTML=h}
+  const a=G.kind==='school'&&!!G.nearBook;if($('#actBtn').hidden===a)$('#actBtn').hidden=!a;
+  const l=G.kind==='chore'&&!G.done;if($('#leaveBtn').hidden===l)$('#leaveBtn').hidden=!l;
+}
+function loop(now){
+  if(tab!=='play'){raf=0;return}
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  update(dt);draw();hud();raf=requestAnimationFrame(loop);
+}
+function startLoop(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+function sizeCanvas(){const cv=$('#cv'),r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);view={w:r.width,h:r.height,dpr,zoom:clamp(r.width/(r.width<600?12:19)/32,.9,1.8)}}
+
+/* ---------- panels ---------- */
 function monstersView(){
   return `<p class="lead">Pick up to three characters and battle! Every monster is weak to one house, and spells from that house hit twice as hard. Beat a monster for the first time and a new friend joins your team.</p><div class="grid">${MONSTERS.map((m,i)=>{
     const open=i===0||st.beat[MONSTERS[i-1].id],W=HOUSES[m.weak],n=st.beat[m.id]||0;
@@ -358,53 +661,55 @@ function shopView(){
   }).join('')}</div>`;
 }
 function charsView(){
-  return `<p class="lead">You have found ${st.chars.length} of ${HEROES.length} characters and finished ${st.done} ${st.done===1?'task':'tasks'}. Characters level up from tasks and battles.</p><div class="grid">${st.chars.map(c=>{
-    const H=HOUSES[c.house],r=Object.entries(st.run).find(([,v])=>v.cid===c.id);
-    const t=r&&TASKS.find(x=>x.id===r[0]);
-    return `<article class="card"><div class="who"><div class="cav" style="--sc:${H.c}">${av(c)}</div><div><h3>${c.name}</h3><span class="chip" style="--sc:${H.c}">${H.n}</span><p class="muted">Level ${c.lvl} ${c.kind}</p></div></div><div class="sline"><span>HP <b>${c.hp}</b></span><span>Attack <b>${c.atk+2*st.up.wand}</b></span><span>Healing <b>${c.mag}</b></span></div><div><span class="status">XP ${c.xp} / ${xpNeed(c.lvl)}</span><div class="bar"><i style="width:${c.xp/xpNeed(c.lvl)*100}%"></i></div></div><p class="status">${t?`Busy: <b>${t.name}</b>`:'Ready for a task or a battle'}</p></article>`;
+  return `<p class="lead">You have found ${st.chars.length} of ${HEROES.length} characters and finished ${st.done} ${st.done===1?'chore':'chores'}. Pick who you want to be. The character you play as gets the XP from chores.</p><div class="grid">${st.chars.map(c=>{
+    const H=HOUSES[c.house],you=c.id===me().id;
+    return `<article class="card ${you?'you':''}"><div class="who"><div class="cav" style="--sc:${H.c}">${av(c)}</div><div><h3>${c.name}</h3><span class="chip" style="--sc:${H.c}">${H.n}</span><p class="muted">Level ${c.lvl} ${c.kind}</p></div></div><div class="sline"><span>HP <b>${c.hp}</b></span><span>Attack <b>${c.atk+2*st.up.wand}</b></span><span>Healing <b>${c.mag}</b></span></div><div><span class="status">XP ${c.xp} / ${xpNeed(c.lvl)}</span><div class="bar"><i style="width:${c.xp/xpNeed(c.lvl)*100}%"></i></div></div>${you?'<p class="youare">You are playing as this character</p>':`<button class="btn ghost mt" data-be="${c.id}">Play as ${fn(c)}</button>`}</article>`;
   }).join('')}</div><div class="foot"><button class="btn ghost" data-reset>Start a new game</button><span>Your game saves by itself in this browser.</span></div>`;
 }
-function render(){
+function renderStats(){
   $('#coins').textContent=st.coins;$('#nchars').textContent=st.chars.length;$('#npot').textContent=st.potions;
   $('#ntroph').textContent=Object.keys(st.beat).length+' / '+MONSTERS.length;
-  $('#scene').innerHTML=scene();
-  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   $('#t-chars').textContent=`Characters (${st.chars.length})`;
-  $('#main').innerHTML={tasks:tasksView,monsters:monstersView,shop:shopView,chars:charsView}[tab]();
+  const p=me(),H=HOUSES[p.house];$('#me').innerHTML=`<span class="meav" style="--sc:${H.c}">${av(p)}</span><span>You are <b>${fn(p)}</b></span>`;
+}
+function render(){
+  renderStats();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#playwrap').hidden=tab!=='play';$('#panel').hidden=tab==='play';
+  if(tab==='play'){sizeCanvas();startLoop()}else $('#panel').innerHTML={monsters:monstersView,shop:shopView,chars:charsView}[tab]();
 }
 
-/* modals */
+/* ---------- dialogs ---------- */
 function newbie(n,line){const H=HOUSES[n.house];return `<div class="newbie"><div class="cav" style="--sc:${H.c}">${av(n)}</div><div><p class="muted">${line}</p><h3>${n.name}</h3><span class="chip" style="--sc:${H.c}">${H.n} · ${H.spell}</span></div></div>`}
-function openModal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;modalOpen=true;const b=$('#mbox button:not([disabled])');if(b)b.focus()}
+function openModal(html,cls){const b=$('#mbox');b.className='box'+(cls?' '+cls:'');b.innerHTML=html;$('#modal').hidden=false;modalOpen=true;const f=b.querySelector('button:not([disabled])');if(f)f.focus({preventScroll:true})}
 function closeModal(){$('#modal').hidden=true;modalOpen=false;pump()}
 function pump(){
   if(modalOpen||battle||!queue.length)return;
   const q=queue.shift(),n=q.n;
   let top='<h2>An owl swoops in!</h2>';
-  if(q.kind==='task')top=`<h2>Task complete!</h2><p><b>${fn(q.c)}</b> ${q.t.done}.</p><p class="gain">${COIN}+${q.gold} coins${q.match?' <span class="x2">House bonus ×2</span>':''}</p>${q.lv?`<p class="lvup">${fn(q.c)} reached level ${q.c.lvl}!</p>`:''}`;
-  const body=n?newbie(n,`A new ${n.kind} joined your team`):`<p class="lvup">You have found every character! ${fn(q.c)} gets a bonus level instead.</p>`;
-  openModal(top+body+`<button class="btn wide" data-close>${n?`Welcome, ${fn(n)}!`:'Brilliant!'}</button>`);
+  if(q.kind==='chore')top=`<h2>Chore complete!</h2><p>Well done, <b>${fn(q.c)}</b>! You ${q.t.done}.</p><p class="gain">${COIN}+${q.gold} coins${q.match?' <span class="x2">House bonus ×2</span>':''}</p>${q.lv?`<p class="lvup">You reached level ${q.c.lvl}!</p>`:''}`;
+  const body=n?newbie(n,`A new ${n.kind} joined your team`):`<p class="lvup">You have found every character! You get a bonus level instead.</p>`;
+  const tail=q.kind==='chore'?'<p class="muted">Walk into the portal to go back to school.</p>':'';
+  openModal(top+body+tail+`<button class="btn wide" data-close>${n?`Welcome, ${fn(n)}!`:'Brilliant!'}</button>`);
 }
-function openPicker(tid){
-  pickTask=tid;const t=TASKS.find(x=>x.id===tid),H=HOUSES[t.house];
-  const idle=st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.house===t.house)-(a.house===t.house)||b.lvl-a.lvl);
-  openModal(`<h2>${t.name}</h2><p class="muted">Who should do it? A <b style="color:${H.c}">${H.n}</b> character earns double coins.</p>${idle.length?`<div class="pick">${idle.map(c=>`<button class="pc" data-pick="${c.id}"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><b>${fn(c)}</b><span>${HOUSES[c.house].n} · Lv ${c.lvl}</span>${c.house===t.house?'<em>×2 coins</em>':''}</button>`).join('')}</div>`:'<p>Everyone is busy right now. Wait for a task to finish.</p>'}<button class="btn ghost" data-close>Cancel</button>`);
+function openBook(){
+  const p=me(),H=HOUSES[p.house];
+  openModal(`<h2>The Chore Book</h2><p class="muted">Pick a chore. A portal will open somewhere in the castle, and a glowing trail will lead you to it. You are ${fn(p)}, so <b style="color:${H.d}">${H.n}</b> chores pay double.</p><div class="pages">${CHORES.map(c=>{const n=st.cdone[c.id]||0,gold=Math.round(c.gold*(1+.25*st.up.cauldron)*(c.house===p.house?2:1));
+    return `<button class="chore" data-chore="${c.id}" aria-current="${st.quest===c.id}">${crest(c.house)}<b>${c.name}</b><span class="cn">${gold} coins${c.house===p.house?' <em>×2</em>':''}</span><small>${c.place}, portal in ${PORTALS[c.portal].name}${n?` · done ${n}×`:''}${st.quest===c.id?' · <strong>your chore now</strong>':''}</small></button>`}).join('')}</div><button class="btn ghost" data-close>Close the book</button>`,'bookbox');
 }
-function startTask(tid,cid){
-  const t=TASKS.find(x=>x.id===tid);if(!t||st.run[tid]||busy(cid))return;
-  st.run[tid]={cid,start:Date.now(),dur:taskDur(t)};save();render();
+function openChooser(first){
+  openModal(`<h2>${first?'Who do you want to be?':'Choose your character'}</h2><p class="muted">You walk around the castle and do the chores as this character. You can change any time.</p><div class="pick">${st.chars.map(c=>`<button class="pc" data-be="${c.id}" aria-pressed="${c.id===me().id}"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><b>${fn(c)}</b><span>${HOUSES[c.house].n} · Lv ${c.lvl}</span></button>`).join('')}</div>${first?'':'<button class="btn ghost" data-close>Cancel</button>'}`);
 }
-function idleFor(m){return st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.house===m.weak)-(a.house===m.weak)||b.lvl-a.lvl)}
+function idleFor(m){return st.chars.slice().sort((a,b)=>(b.house===m.weak)-(a.house===m.weak)||b.lvl-a.lvl)}
 function openParty(mid){fightId=mid;partySel=idleFor(MONSTERS.find(x=>x.id===mid)).slice(0,3).map(c=>c.id);drawParty()}
 function drawParty(){
   const m=MONSTERS.find(x=>x.id===fightId),W=HOUSES[m.weak],idle=idleFor(m);
-  openModal(`<h2>Battle: ${m.name}</h2><p class="muted">Choose up to 3 characters. ${The(m)} is weak to <b style="color:${W.c}">${W.n}</b>. Busy characters are away on tasks.</p>${idle.length?`<div class="pick">${idle.map(c=>`<button class="pc" data-toggle="${c.id}" aria-pressed="${partySel.includes(c.id)}"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><b>${fn(c)}</b><span>${HOUSES[c.house].n} · Lv ${c.lvl} · ${c.hp} HP</span>${c.house===m.weak?'<em>Super effective</em>':''}</button>`).join('')}</div>`:'<p>Everyone is busy on tasks. Wait for someone to come back.</p>'}<button class="btn" data-go ${partySel.length?'':'disabled'}>Start battle with ${partySel.length} ${partySel.length===1?'character':'characters'}</button><button class="btn ghost" data-close>Not now</button>`);
+  openModal(`<h2>Battle: ${m.name}</h2><p class="muted">Choose up to 3 characters. ${The(m)} is weak to <b style="color:${W.c}">${W.n}</b>.</p><div class="pick">${idle.map(c=>`<button class="pc" data-toggle="${c.id}" aria-pressed="${partySel.includes(c.id)}"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><b>${fn(c)}</b><span>${HOUSES[c.house].n} · Lv ${c.lvl} · ${c.hp} HP</span>${c.house===m.weak?'<em>Super effective</em>':''}</button>`).join('')}</div><button class="btn" data-go ${partySel.length?'':'disabled'}>Start battle with ${partySel.length} ${partySel.length===1?'character':'characters'}</button><button class="btn ghost" data-close>Not now</button>`);
 }
-
 /* battle */
 function startBattle(){
   const m=MONSTERS.find(x=>x.id===fightId);
-  partySel=partySel.filter(id=>!busy(id));if(!partySel.length)return;
+  if(!partySel.length)return;
   battle={m,hp:m.hp,party:partySel.map(id=>{const c=charById(id);return {id,hp:c.hp,max:c.hp}}),turn:0,log:[`${The(m)} blocks the path!`],over:null,lock:false};
   closeModal();drawBattle();
 }
@@ -467,38 +772,19 @@ function buy(id){
   const it=SHOP.find(x=>x.id===id),cost=it.cost();
   if(st.coins<cost||(it.max&&it.lvl()>=it.max)||(id==='owl'&&allJoined()))return;
   st.coins-=cost;
-  if(id==='potion')st.potions++;
-  else if(id==='owl')queue.push({kind:'owl',n:recruit()});
-  else st.up[id]++;
+  if(id==='potion')st.potions++;else if(id==='owl')queue.push({kind:'owl',n:recruit()});else st.up[id]++;
   save();render();pump();
 }
 
-/* loop */
-function tick(){
-  const now=Date.now();let changed=false;
-  for(const [tid,r] of Object.entries(st.run)){
-    const p=Math.min(1,(now-r.start)/r.dur);
-    const b=document.getElementById('pb-'+tid);if(b)b.style.width=p*100+'%';
-    const tx=document.getElementById('pt-'+tid);if(tx)tx.textContent=Math.max(0,Math.ceil((r.dur-(now-r.start))/1000))+' s';
-    if(p>=1){
-      delete st.run[tid];changed=true;
-      const t=TASKS.find(x=>x.id===tid),c=charById(r.cid);if(!t||!c)continue;
-      const match=c.house===t.house,gold=Math.round(t.gold*(1+.25*st.up.cauldron)*(match?2:1));
-      st.coins+=gold;st.done++;
-      let lv=gainXp(c,t.xp);
-      const n=recruit();
-      if(!n){levelUp(c);lv++}
-      queue.push({kind:'task',c,t,gold,match,lv,n});
-    }
-  }
-  if(changed){save();render();pump()}
-}
-function closeModalSilently(){$('#modal').hidden=true;modalOpen=false}
+/* ---------- input ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.tab){tab=d.tab;render()}
-  else if(d.send)openPicker(d.send);
-  else if(d.pick){const tid=pickTask;closeModalSilently();startTask(tid,+d.pick);pump()}
+  else if('choose' in d)openChooser(false);
+  else if('book' in d)openBook();
+  else if(d.chore){st.quest=d.chore;save();closeModalSilently();const c=chore(d.chore);G.tk='';toast(`A portal opened in ${PORTALS[c.portal].name}! Follow the glowing trail.`);pump()}
+  else if('leavechore' in d){if(G.kind==='chore')backToSchool(G.c.portal)}
+  else if(d.be){st.player=+d.be;save();closeModalSilently();render();if(tab==='play')toast(`You are now ${fn(me())}!`);pump()}
   else if('close' in d)closeModal();
   else if(d.fight)openParty(d.fight);
   else if(d.toggle){const id=+d.toggle,i=partySel.indexOf(id);if(i>=0)partySel.splice(i,1);else if(partySel.length<3)partySel.push(id);drawParty()}
@@ -507,20 +793,40 @@ document.addEventListener('click',e=>{
   else if('leave' in d)endBattle();
   else if(d.buy)buy(d.buy);
   else if('reset' in d){
-    if(d.armed){fresh();queue=[];tab='tasks';save();render()}
+    if(d.armed){fresh();queue=[];tab='play';G=school();save();render();openChooser(true)}
     else{d.armed='1';b.textContent='Tap again to erase your game'}
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen)closeModal()});
+function closeModalSilently(){$('#modal').hidden=true;modalOpen=false}
+const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&modalOpen&&$('#mbox [data-close]')){closeModal();return}
+  if(tab!=='play'||modalOpen||battle)return;
+  const k=KM[e.key];if(k){keys.add(k);e.preventDefault();return}
+  if((e.key===' '||e.key==='Enter'||e.key==='e'||e.key==='E')&&G.kind==='school'&&G.nearBook){e.preventDefault();openBook()}
+});
+window.addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys.delete(k)});
+window.addEventListener('blur',()=>keys.clear());
+{
+  const cv=$('#cv');
+  cv.addEventListener('pointerdown',e=>{if(modalOpen||battle)return;cv.setPointerCapture(e.pointerId);ptr={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t0:performance.now(),steer:false};if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()});
+  cv.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;ptr.x=e.clientX;ptr.y=e.clientY;if(Math.hypot(ptr.x-ptr.x0,ptr.y-ptr.y0)>14)ptr.steer=true});
+  cv.addEventListener('pointerup',e=>{if(!ptr)return;if(!ptr.steer&&performance.now()-ptr.t0<300)tapTo(e.clientX,e.clientY);ptr=null});
+  cv.addEventListener('pointercancel',()=>{ptr=null});
+  const ro=new ResizeObserver(sizeCanvas);ro.observe(cv);
+}
 
 function start(data){
   let s=data&&data.v===2&&Array.isArray(data.chars)?data:null;
   if(!s){try{const raw=localStorage.getItem(KEY);if(raw)s=JSON.parse(raw)}catch(e){}}
   if(s&&s.v===2&&Array.isArray(s.chars)&&s.chars.length){
-    st=s;st.up=Object.assign({wand:0,broom:0,cauldron:0},st.up||{});st.beat=st.beat||{};st.run=st.run||{};st.done=st.done||0;st.potions=st.potions||0;
+    st=s;st.up=Object.assign({wand:0,broom:0,cauldron:0},st.up||{});st.beat=st.beat||{};st.done=st.done||0;st.potions=st.potions||0;st.cdone=st.cdone||{};st.quest=st.quest||null;st.player=st.player||0;delete st.run;
   }else{fresh();save()}
   window.claude?.hot?.snapshot?.(()=>st);
-  render();tick();setInterval(tick,200);
+  G=school();render();
+  if(!st.player)openChooser(true);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(SC){SC.bg=paint(makeWorld('school',SC.m));if(G.kind==='school')G.bg=SC.bg}});
+  if(/[?&]debug/.test(location.search))window.__g={get G(){return G},get st(){return st},tp(x,y){G.px=x*32+16;G.py=y*32+16}};
 }
 const hot=window.claude?.hot;
 if(hot&&hot.ready)hot.ready(start);else start(hot?.data??{});

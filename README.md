@@ -3,10 +3,13 @@
 A fan-made Harry Potter browser game. Open `index.html` to play — no install needed.
 
 ## How to play
-- You start with **Hermione, Harry and Ron**.
-- **Tasks:** send a character on a Hogwarts task. When it finishes you get **coins** and a **new character** joins your team (49 to find, from Luna and Neville to Hagrid and Dumbledore). A character from the task's house earns double coins.
-- **Monsters:** pick up to 3 characters and fight magical creatures in turn-based battles, from a Cornish Pixie up to Lord Voldemort. Each monster is weak to one house (double damage). First win against each monster brings a new character.
-- **Shop:** buy healing potions, better wands, faster broomsticks, a golden cauldron or an owl invitation.
+- **You are the character.** Pick Hermione, Harry or Ron at the start (more unlock as you play) and walk around the castle.
+- **Controls:** arrow keys or WASD to walk, or tap where you want to go (hold to steer). Space opens the chore book.
+- **The chore book** is in the **Library**. Pick a chore and a portal opens. Follow the glowing trail (and the little map in the corner) to the portal and step in.
+- **Do the chore yourself** — each one is a mini-game: feed the owls, de-gnome the garden, fly through rings, find lost books, brew a potion, repot Mandrakes, find a secret passage, catch Nifflers, catch the Golden Snitch, map the stars.
+- Finishing a chore gives **coins** and a **new character**. Chores from your character's house pay double. Walk back into the portal to return to school.
+- **Monsters:** turn-based battles with up to 3 characters, from a Cornish Pixie up to Lord Voldemort.
+- **Shop:** potions, better wands, swift boots, a golden cauldron and owl invitations.
 
 Your game saves automatically in your browser.
 
