@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Magic of Witches and Wizards</title>
-<meta name="claude:search" content="A magic guild game where you send witches and wizards on tasks to earn coins, and every finished task brings a new character to your guild. Fight monsters in turn-based spell battles, use school weaknesses, and buy potions and upgrades in the shop. Night-sky castle look with hand-drawn hat-wearing characters and cartoon monsters. An idle and RPG style collecting game.">
+<meta name="claude:search" content="A fan-made Harry Potter style game where you start with Hermione, Harry and Ron, send them on Hogwarts tasks to earn coins, and every finished task brings a new character to your team. Fight magical creatures in turn-based spell battles using house weaknesses, and buy potions and upgrades in the shop. Night-sky castle look with cartoon characters in house robes. An idle and RPG style collecting game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a bright, friendly magic game for young players
-   IDEA a moonlit castle guild hall: job board, monster book and potion shop
-   PICTURE the guild hill, where every witch and wizard you recruit stands under the moon
-   COLOUR midnight violet ground, coin gold, spell pink for actions, five school colours on hats
+   IDEA a moonlit wizarding school: chore board, creature book and potion shop
+   PICTURE the castle hill, where every witch and wizard you find stands under the moon
+   COLOUR midnight violet ground, coin gold, spell pink for actions, four house colours on robes
    TYPE Uncial Antiqua display + Nunito text
    LAYOUT title and purse on top, guild scene band, tabs, card grid; phones stack to one column */
 :root{color-scheme:dark;--bg:#160f2e;--bar:#1d1540;--panel:#241a47;--panel2:#30235e;--line:rgba(255,255,255,.14);--ink:#f5f0ff;--muted:#c2b9e0;--gold:#ffc83d;--pink:#ff5fa8;--red:#ff5b6b;--green:#6ee08a}
@@ -77,6 +77,7 @@ main{padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
 .locked h3{color:var(--muted)}
 .won{color:var(--green);font-weight:800;font-size:14px}
 .shopico{width:52px;height:52px;flex:none}
+.fan{padding:0 max(4vw,16px) 28px;max-width:1240px;margin:0 auto;color:var(--muted);font-size:13px}
 .foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14px}
 .modal{position:fixed;inset:0;background:rgba(8,4,20,.75);display:grid;place-items:center;padding:16px;z-index:30}
 .modal[hidden],.arena[hidden]{display:none}
@@ -139,6 +140,7 @@ main{padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
   <button role="tab" data-tab="chars" id="t-chars">Characters</button>
 </nav>
 <main id="main"></main>
+<footer class="fan">A fan-made game for fun. It is not made by or connected with the official Harry Potter books, films or games.</footer>
 <div class="modal" id="modal" hidden><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div class="arena" id="arena" hidden></div>
 <script>
@@ -146,115 +148,177 @@ main{padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
-const KEY='mww-save-v1';
-const SCHOOLS={
-  fire:{n:'Fire',c:'#ff6b3d',d:'#a3311a',spell:'Fireball',mod:{atk:3}},
-  frost:{n:'Frost',c:'#5cc8ff',d:'#1d6699',spell:'Ice Shard',mod:{hp:12}},
-  nature:{n:'Nature',c:'#5fd068',d:'#23763a',spell:'Thorn Whip',mod:{mag:4}},
-  storm:{n:'Storm',c:'#b68cff',d:'#5631a8',spell:'Lightning Bolt',mod:{atk:5,hp:-6}},
-  light:{n:'Light',c:'#ffd84d',d:'#a8820e',spell:'Star Burst',mod:{mag:2,atk:1,hp:4}}
+const KEY='mww-save-v2';
+const HOUSES={
+  g:{n:'Gryffindor',c:'#ff6b6b',d:'#8c1d24',s:'#f0b83a',spell:'Expelliarmus',mod:{atk:4}},
+  s:{n:'Slytherin',c:'#5fd38a',d:'#1a5c35',s:'#c8ccd4',spell:'Confringo',mod:{atk:2,mag:2}},
+  r:{n:'Ravenclaw',c:'#6fa8ff',d:'#1f3f85',s:'#c08a4a',spell:'Stupefy',mod:{mag:4,atk:1}},
+  h:{n:'Hufflepuff',c:'#ffd84d',d:'#8a6a08',s:'#2a2a2a',spell:'Flipendo',mod:{hp:14}}
 };
-const HEROES=[['Willow Moonbrook','witch','nature'],['Ember Ashwick','wizard','fire'],['Juniper Frostwhistle','witch','frost'],['Thaddeus Thunderquill','wizard','storm'],['Luna Starglow','witch','light'],['Bramble Toadstool','wizard','nature'],['Pip Cinderfizz','witch','fire'],['Orrin Snowmantle','wizard','frost'],['Zara Stormweaver','witch','storm'],['Alaric Dawnbright','wizard','light'],['Hazel Mossbottom','witch','nature'],['Felix Sparkwand','wizard','fire'],['Mabel Icicle','witch','frost'],['Gideon Galeheart','wizard','storm'],['Rosalind Sunpetal','witch','light']];
-const WF=['Tansy','Marigold','Odette','Isolde','Wren','Ivy','Clover','Sable','Posy','Elodie','Nettle','Briony','Saffron','Opal','Fern'];
-const ZF=['Corvin','Silas','Fennick','Cosmo','Hollis','Basil','Perrin','Ambrose','Jasper','Tobias','Quill','Rufus','Barnaby','Cedric','Lysander'];
-const LA=['Moon','Star','Owl','Mist','Raven','Copper','Thistle','Glimmer','Night','Silver','Pumpkin','Comet','Fizz','Candle','Puddle'];
-const LB=['whistle','brook','wick','cloak','bottom','weather','song','hollow','pocket','spark','button','beard','sprout','kettle','shade'];
-const SKIN=['#f6d2b8','#eab48f','#c98e62','#a0673f','#7a4a2a','#f1c7a3'];
-const HAIR=['#2b1d14','#6b3e1f','#c4632b','#e8c26a','#dcdce6','#1f1f2b','#8b5a2b','#b04a7a'];
+/* skin and hair colours */
+const L='#f6d2b8',L2='#f1c7a3',M='#e0ac84',T='#c98e62',B='#9a6440',D='#6e4428',SA='#efe3cf';
+const BK='#1a1410',BR='#6b4426',LB='#9a6a3a',GI='#d8642a',BL='#f0d27a',PL='#f3ecd2',WH='#ecebf2',GR='#9a9aa6',PK='#ff6fb5',SY='#c9a063',DG='#55525e';
+/* name, house, witch or wizard, skin, hair, hair style, extras */
+const HEROES=[
+  ['Hermione Granger','g','witch',L,BR,'bushy'],
+  ['Harry Potter','g','wizard',L,BK,'messy',{gl:'round',scar:1}],
+  ['Ron Weasley','g','wizard',L,GI,'short',{fr:1}],
+  ['Luna Lovegood','r','witch',L,BL,'long'],
+  ['Cedric Diggory','h','wizard',L2,BR,'short'],
+  ['Draco Malfoy','s','wizard',L,PL,'short'],
+  ['Neville Longbottom','g','wizard',L,BR,'short'],
+  ['Ginny Weasley','g','witch',L,GI,'long',{fr:1}],
+  ['Cho Chang','r','witch',L2,BK,'long'],
+  ['Rubeus Hagrid','g','wizard',M,BK,'bushy',{beard:'bushy',lvl:3}],
+  ['Nymphadora Tonks','h','witch',L,PK,'short',{lvl:3}],
+  ['Severus Snape','s','wizard',SA,BK,'long',{lvl:5}],
+  ['Fred Weasley','g','wizard',L,GI,'short',{fr:1}],
+  ['George Weasley','g','wizard',L,GI,'short',{fr:1}],
+  ['Hannah Abbott','h','witch',L,BL,'long'],
+  ['Padma Patil','r','witch',T,BK,'long'],
+  ['Blaise Zabini','s','wizard',D,BK,'short'],
+  ['Dean Thomas','g','wizard',B,BK,'short'],
+  ['Parvati Patil','g','witch',T,BK,'long'],
+  ['Pansy Parkinson','s','witch',L,BK,'long'],
+  ['Filius Flitwick','r','wizard',L2,WH,'short',{lvl:4}],
+  ['Pomona Sprout','h','witch',L2,GR,'short',{hat:'#7a5a32',lvl:4}],
+  ['Seamus Finnigan','g','wizard',L,SY,'short'],
+  ['Horace Slughorn','s','wizard',L2,GR,'short',{lvl:4}],
+  ['Minerva McGonagall','g','witch',L,DG,'bun',{gl:'round',hat:'#1f6e45',lvl:5}],
+  ['Newt Scamander','h','wizard',L2,LB,'short',{lvl:3}],
+  ['Sirius Black','g','wizard',L,BK,'long',{lvl:4}],
+  ['Remus Lupin','g','wizard',L2,LB,'short',{lvl:4}],
+  ['Sybill Trelawney','r','witch',L,LB,'bushy',{gl:'big',lvl:2}],
+  ['Ernie Macmillan','h','wizard',L,SY,'short'],
+  ['Vincent Crabbe','s','wizard',L,BK,'short'],
+  ['Gregory Goyle','s','wizard',L2,BR,'short'],
+  ['Molly Weasley','g','witch',L,GI,'short',{lvl:3}],
+  ['Arthur Weasley','g','wizard',L,GI,'short',{gl:'round',lvl:3}],
+  ['Gilderoy Lockhart','r','wizard',L,BL,'short'],
+  ['Susan Bones','h','witch',L,GI,'long'],
+  ['Theodore Nott','s','wizard',L,BR,'short'],
+  ['Percy Weasley','g','wizard',L,GI,'short',{gl:'round',fr:1}],
+  ['Oliver Wood','g','wizard',L2,BR,'short'],
+  ['Terry Boot','r','wizard',L,BR,'short'],
+  ['Justin Finch-Fletchley','h','wizard',L,BR,'short'],
+  ['Daphne Greengrass','s','witch',L,BL,'long'],
+  ['Angelina Johnson','g','witch',B,BK,'long'],
+  ['Lee Jordan','g','wizard',D,BK,'long'],
+  ['Katie Bell','g','witch',L,BR,'long'],
+  ['Bill Weasley','g','wizard',L,GI,'long',{lvl:2}],
+  ['Charlie Weasley','g','wizard',M,GI,'short',{fr:1,lvl:2}],
+  ['Regulus Black','s','wizard',L,BK,'short'],
+  ['Albus Dumbledore','g','wizard',L,WH,'long',{beard:'long',gl:'half',hat:'#6a3fb0',lvl:6}]
+];
 const TASKS=[
-  {id:'sweep',name:'Sweep the tower with a flying broom',done:'swept the whole tower',t:5,gold:8,xp:5,school:'storm'},
-  {id:'owls',name:'Feed the hungry owls',done:'fed the hungry owls',t:7,gold:12,xp:6,school:'nature'},
-  {id:'candles',name:'Light the castle candles',done:'lit every castle candle',t:9,gold:18,xp:8,school:'fire'},
-  {id:'icecream',name:'Freeze the ice-cream cellar',done:'froze the ice-cream cellar',t:12,gold:25,xp:10,school:'frost'},
-  {id:'crystal',name:'Polish the crystal ball',done:'polished the crystal ball',t:15,gold:32,xp:12,school:'light'},
-  {id:'potion',name:'Brew a bubbling potion',done:'brewed a bubbling potion',t:20,gold:45,xp:15,school:'fire'},
-  {id:'pixies',name:'Catch the runaway pixies',done:'caught the runaway pixies',t:25,gold:60,xp:18,school:'storm'},
-  {id:'snow',name:'Build a snow fortress',done:'built a snow fortress',t:30,gold:75,xp:22,school:'frost'},
-  {id:'pumpkin',name:'Grow a giant pumpkin',done:'grew a giant pumpkin',t:35,gold:90,xp:25,school:'nature'},
-  {id:'stars',name:'Map the stars from the tower',done:'mapped the stars',t:40,gold:110,xp:30,school:'light'}
+  {id:'owls',name:'Feed the owls in the Owlery',done:'fed every owl in the Owlery',t:5,gold:8,xp:5,house:'h'},
+  {id:'gnomes',name:'De-gnome the garden',done:'threw all the gnomes out of the garden',t:7,gold:12,xp:6,house:'g'},
+  {id:'flying',name:'Practise flying on a broomstick',done:'did three loops on a broomstick',t:9,gold:18,xp:8,house:'g'},
+  {id:'library',name:'Study in the library',done:'read a whole shelf of spellbooks',t:12,gold:25,xp:10,house:'r'},
+  {id:'potion',name:'Brew a potion in the dungeons',done:'brewed a perfect potion',t:15,gold:32,xp:12,house:'s'},
+  {id:'mandrakes',name:'Repot the Mandrakes',done:'repotted the screaming Mandrakes',t:20,gold:45,xp:15,house:'h'},
+  {id:'passage',name:'Find a secret passage',done:'found a secret passage',t:25,gold:60,xp:18,house:'s'},
+  {id:'creatures',name:'Help Hagrid with the creatures',done:'helped Hagrid with the creatures',t:30,gold:75,xp:22,house:'h'},
+  {id:'snitch',name:'Catch the Golden Snitch',done:'caught the Golden Snitch',t:35,gold:90,xp:25,house:'g'},
+  {id:'stars',name:'Map the stars from the Astronomy Tower',done:'mapped every star in the sky',t:40,gold:110,xp:30,house:'r'}
 ];
 const MONSTERS=[
-  {id:'goblin',name:'Grumble the Goblin',lvl:1,hp:45,atk:5,weak:'fire',gold:30,color:'#86c541',dark:'#4f7d1f',ears:1,teeth:1,eyes:2,eye:'#ffe45c'},
-  {id:'bat',name:'Shadow Bat',lvl:2,hp:65,atk:7,weak:'light',gold:50,color:'#6a55a0',dark:'#3a2a66',wings:1,ears:1,teeth:1,eyes:2,eye:'#ff5b7a'},
-  {id:'spider',name:'Web-Weaver Spider',lvl:3,hp:90,atk:9,weak:'fire',gold:75,color:'#4a4060',dark:'#2a2238',legs:1,eyes:4,eye:'#ff4f6d'},
-  {id:'ghost',name:'Wailing Ghost',lvl:4,hp:115,atk:11,weak:'light',gold:100,color:'#e4ecff',dark:'#9fb0d8',body:'ghost',eyes:2,eye:'#3b3366'},
-  {id:'slime',name:'Giant Bog Slime',lvl:5,hp:145,atk:13,weak:'storm',gold:130,color:'#3fbf9f',dark:'#1d7a64',eyes:1,eye:'#fff'},
-  {id:'golem',name:'Stone Golem',lvl:6,hp:190,atk:15,weak:'nature',gold:170,color:'#9a958c',dark:'#5e5a53',body:'square',eyes:2,eye:'#7fe0ff'},
-  {id:'drake',name:'Ember Drake',lvl:8,hp:240,atk:18,weak:'frost',gold:230,color:'#e0532f',dark:'#8e2a14',wings:1,horns:1,teeth:1,eyes:2,eye:'#ffd84d'},
-  {id:'wraith',name:'Frost Wraith',lvl:9,hp:280,atk:20,weak:'fire',gold:300,color:'#a9dcff',dark:'#4d8fc4',body:'ghost',horns:1,eyes:2,eye:'#1b3f66'},
-  {id:'king',name:'Morgrath the Shadow King',lvl:12,hp:420,atk:24,weak:'light',gold:600,color:'#4a2c7a',dark:'#22113d',wings:1,horns:1,crown:1,teeth:1,eyes:3,eye:'#ff3d6e'}
+  {id:'pixie',name:'Cornish Pixie',lvl:1,hp:45,atk:5,weak:'r',gold:30,color:'#3f7bff',dark:'#1f3f99',wings:1,ears:1,teeth:1,eyes:2,eye:'#fff'},
+  {id:'grindylow',name:'Grindylow',lvl:2,hp:65,atk:7,weak:'h',gold:50,color:'#4fae8a',dark:'#22664c',horns:1,teeth:1,eyes:2,eye:'#ffe45c'},
+  {id:'troll',name:'Mountain Troll',lvl:3,hp:90,atk:9,weak:'g',gold:75,color:'#8f9a72',dark:'#59603f',body:'square',ears:1,teeth:1,eyes:2,eye:'#ffe9a8'},
+  {id:'boggart',name:'Boggart',lvl:4,hp:115,atk:11,weak:'s',gold:100,color:'#c4bed4',dark:'#77708a',body:'ghost',eyes:2,eye:'#2a2350'},
+  {id:'spider',name:'Acromantula',lvl:5,hp:145,atk:13,weak:'h',gold:130,color:'#4a4060',dark:'#221c30',legs:1,eyes:4,eye:'#ff4f6d',teeth:1},
+  {id:'basilisk',name:'Basilisk',lvl:6,hp:190,atk:15,weak:'g',gold:170,color:'#5aa043',dark:'#2b5520',body:'snake',eye:'#ffd84d'},
+  {id:'dragon',name:'Hungarian Horntail',lvl:8,hp:240,atk:18,weak:'s',gold:230,color:'#5a554d',dark:'#2c2925',wings:1,horns:1,teeth:1,eyes:2,eye:'#ffb02e'},
+  {id:'dementor',name:'Dementor',lvl:9,hp:280,atk:20,weak:'r',gold:300,color:'#55515f',dark:'#2a2732',body:'ghost',hood:1},
+  {id:'voldemort',name:'Lord Voldemort',proper:1,lvl:12,hp:420,atk:24,weak:'g',gold:600,body:'lord'}
 ];
 const SHOP=[
   {id:'potion',name:'Healing potion',desc:'Heals a friend by 50 HP during a battle.',cost:()=>25},
-  {id:'wand',name:'Wand upgrade',desc:'Every character hits 2 harder in battle.',cost:()=>60*(st.up.wand+1),lvl:()=>st.up.wand},
-  {id:'broom',name:'Swift broom',desc:'New tasks finish 15% faster.',cost:()=>80*(st.up.broom+1),lvl:()=>st.up.broom,max:4},
+  {id:'wand',name:'Better wand',desc:'Every character hits 2 harder in battle.',cost:()=>60*(st.up.wand+1),lvl:()=>st.up.wand},
+  {id:'broom',name:'Faster broomstick',desc:'New tasks finish 15% faster.',cost:()=>80*(st.up.broom+1),lvl:()=>st.up.broom,max:4},
   {id:'cauldron',name:'Golden cauldron',desc:'Tasks pay 25% more coins.',cost:()=>100*(st.up.cauldron+1),lvl:()=>st.up.cauldron},
-  {id:'scroll',name:'Summoning scroll',desc:'A new character joins your guild right away.',cost:()=>120}
+  {id:'owl',name:'Owl invitation',desc:'Send an owl and a new friend joins your team right away.',cost:()=>120}
 ];
 const ICONS={
   potion:'<path d="M19 4h10v4h-2v9l10 14a8 8 0 0 1-7 13H18a8 8 0 0 1-7-13l10-14V8h-2z" fill="#ff5fa8"/><path d="M13 29h22l3 4a6 6 0 0 1-5 9H15a6 6 0 0 1-5-9z" fill="#ffb3d6"/><circle cx="20" cy="35" r="2" fill="#fff"/>',
   wand:'<path d="M8 42L32 18" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M8 42l6-6" stroke="#f5f0ff" stroke-width="5" stroke-linecap="round"/><path d="M36 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z" fill="#ffc83d"/>',
   broom:'<path d="M6 6L28 28" stroke="#a8763c" stroke-width="4" stroke-linecap="round"/><path d="M24 30l6-6 14 12-8 8z" fill="#ffc83d"/><path d="M26 28l14 14M30 26l12 12" stroke="#c9901c" stroke-width="2"/>',
   cauldron:'<ellipse cx="24" cy="30" rx="17" ry="13" fill="#3a3550"/><ellipse cx="24" cy="19" rx="18" ry="4" fill="#57507a"/><ellipse cx="24" cy="19" rx="14" ry="2.6" fill="#6ee08a"/><circle cx="19" cy="12" r="3" fill="#6ee08a"/><circle cx="28" cy="8" r="2" fill="#6ee08a"/><path d="M12 42l-3 4M36 42l3 4" stroke="#3a3550" stroke-width="4" stroke-linecap="round"/>',
-  scroll:'<rect x="11" y="8" width="26" height="32" fill="#f1e0b0"/><rect x="7" y="5" width="34" height="6" rx="3" fill="#d8b96e"/><rect x="7" y="37" width="34" height="6" rx="3" fill="#d8b96e"/><path d="M16 18h16M16 23h16M16 28h10" stroke="#a8823e" stroke-width="2"/><circle cx="30" cy="31" r="4" fill="#ff5fa8"/>'
+  owl:'<rect x="5" y="12" width="38" height="26" rx="3" fill="#f1e0b0"/><path d="M5 14L24 28L43 14" stroke="#c9a85e" stroke-width="2" fill="none"/><circle cx="24" cy="28" r="5" fill="#d8343f"/>'
 };
 const COIN='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8a10f"/><circle cx="12" cy="12" r="7.5" fill="#ffc83d"/></svg>';
 let st,tab='tasks',battle=null,queue=[],modalOpen=false,pickTask=null,fightId=null,partySel=[];
 
 const fn=c=>c.name.split(' ')[0];
+const the=m=>m.proper?m.name:'the '+m.name,The=m=>m.proper?m.name:'The '+m.name;
 const charById=id=>st.chars.find(c=>c.id===id);
 const taskDur=t=>Math.round(t.t*1000*(1-.15*st.up.broom));
 const busy=id=>Object.values(st.run).some(r=>r.cid===id);
 const xpNeed=l=>l*20;
+const allJoined=()=>st.heroIdx>=HEROES.length;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-function makeChar(name,kind,school){
-  const m=SCHOOLS[school].mod;
-  return {id:st.nextId++,name,kind,school,lvl:1,xp:0,hp:40+(m.hp||0),atk:8+(m.atk||0),mag:6+(m.mag||0),skin:pick(SKIN),hair:pick(HAIR)};
-}
+function levelUp(c){c.lvl++;c.hp+=8;c.atk+=2;c.mag+=2}
 function recruit(){
-  let c;
-  if(st.heroIdx<HEROES.length){const [n,k,s]=HEROES[st.heroIdx++];c=makeChar(n,k,s)}
-  else{
-    const k=Math.random()<.5?'witch':'wizard';let n,tries=0;
-    do{n=pick(k==='witch'?WF:ZF)+' '+pick(LA)+pick(LB)}while(st.chars.some(x=>x.name===n)&&++tries<40);
-    c=makeChar(n,k,pick(Object.keys(SCHOOLS)));
-  }
+  if(allJoined())return null;
+  const [name,house,kind,skin,hair,style,x={}]=HEROES[st.heroIdx++],m=HOUSES[house].mod;
+  const c={id:st.nextId++,name,house,kind,skin,hair,style,gl:x.gl||'',scar:x.scar||0,fr:x.fr||0,beard:x.beard||'',hat:x.hat||'',lvl:1,xp:0,hp:40+(m.hp||0),atk:8+(m.atk||0),mag:6+(m.mag||0)};
+  for(let i=1;i<(x.lvl||1);i++)levelUp(c);
   st.chars.push(c);return c;
 }
 function gainXp(c,x){
   let ups=0;c.xp+=x;
-  while(c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);c.lvl++;c.hp+=8;c.atk+=2;c.mag+=2;ups++}
+  while(c.xp>=xpNeed(c.lvl)){c.xp-=xpNeed(c.lvl);levelUp(c);ups++}
   return ups;
 }
 function fresh(){
-  st={coins:40,chars:[],run:{},nextId:1,heroIdx:0,potions:1,up:{wand:0,broom:0,cauldron:0},beat:{},done:0};
+  st={v:2,coins:40,chars:[],run:{},nextId:1,heroIdx:0,potions:1,up:{wand:0,broom:0,cauldron:0},beat:{},done:0};
   for(let i=0;i<3;i++)recruit();
-  st.run.candles={cid:2,start:Date.now()-4000,dur:taskDur(TASKS[2])};
+  st.run.flying={cid:2,start:Date.now()-4000,dur:taskDur(TASKS[2])};
 }
 
 /* drawings */
 function av(c,attrs='class="av"'){
-  const S=SCHOOLS[c.school];
-  const hair=c.kind==='witch'?`<path d="M31 56Q27 88 36 96L44 82H56L64 96Q73 88 69 56Z" fill="${c.hair}"/>`:'';
-  const beard=c.kind==='wizard'?`<path d="M36 67Q37 97 50 106Q63 97 64 67Q57 77 50 77Q43 77 36 67Z" fill="${c.hair}"/>`:'';
-  return `<svg viewBox="0 0 100 110" ${attrs} aria-hidden="true"><path d="M16 112Q20 82 50 80Q80 82 84 112Z" fill="${S.d}"/><path d="M42 81L50 93L58 81Z" fill="${S.c}"/>${hair}<circle cx="50" cy="62" r="16" fill="${c.skin}"/><circle cx="44" cy="62" r="2.3" fill="#1b1230"/><circle cx="56" cy="62" r="2.3" fill="#1b1230"/><circle cx="44.8" cy="61.2" r=".8" fill="#fff"/><circle cx="56.8" cy="61.2" r=".8" fill="#fff"/><circle cx="40" cy="68" r="3" fill="#ff7aa8" opacity=".4"/><circle cx="60" cy="68" r="3" fill="#ff7aa8" opacity=".4"/>${beard}<path d="M45.5 70.5Q50 74 54.5 70.5" stroke="#1b1230" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="49" rx="31" ry="6" fill="${S.d}"/><path d="M31 48Q44 34 50 11Q54 2 61 8Q58 30 69 48Z" fill="${S.c}"/><path d="M50 11Q54 2 61 8Q56 9 53 16Q47 34 40 46L31 48Q44 34 50 11Z" fill="#fff" opacity=".18"/><path d="M32 45Q50 40 68 45L69 49Q50 44 31 49Z" fill="${S.d}"/><path d="M53 25l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#fff" opacity=".95"/></svg>`;
+  const H=HOUSES[c.house],h=c.hair;
+  const back={long:`<path d="M32 52Q27 86 34 98H66Q73 86 68 52Z" fill="${h}"/>`,
+    bushy:`<g fill="${h}"><circle cx="50" cy="42" r="17"/><circle cx="35" cy="48" r="14"/><circle cx="65" cy="48" r="14"/><circle cx="31" cy="66" r="13"/><circle cx="69" cy="66" r="13"/><circle cx="34" cy="84" r="10"/><circle cx="66" cy="84" r="10"/></g>`,
+    bun:`<circle cx="50" cy="34" r="9" fill="${h}"/>`}[c.style]||'';
+  const front=c.style==='messy'?`<path d="M32 60Q29 36 50 35Q71 36 68 60Q66 50 62 48L60 53L57 46L53 52L50 44L46 52L43 46L40 53L37 48Q34 52 32 60Z" fill="${h}"/>`
+    :c.style==='bushy'?`<path d="M33 56Q35 41 50 41Q65 41 67 56Q61 47 50 47Q39 47 33 56Z" fill="${h}"/>`
+    :`<path d="M33 58Q31 38 50 38Q69 38 67 58Q63 46 50 45Q37 46 33 58Z" fill="${h}"/>`;
+  const beard=c.beard==='long'?`<path d="M35 63Q33 100 50 112Q67 100 65 63Q58 74 50 74Q42 74 35 63Z" fill="${h}"/><path d="M42 70Q50 65 58 70Q50 74 42 70Z" fill="${h}"/>`
+    :c.beard==='bushy'?`<path d="M31 54Q25 98 50 106Q75 98 69 54Q66 72 50 75Q34 72 31 54Z" fill="${h}"/>`:'';
+  const gl=c.gl==='round'?`<g fill="none" stroke="#2a2233" stroke-width="1.6"><circle cx="44" cy="60" r="5"/><circle cx="56" cy="60" r="5"/><path d="M49 60h2"/></g>`
+    :c.gl==='half'?`<path d="M39 60a5 5 0 0 0 10 0zM51 60a5 5 0 0 0 10 0z" fill="none" stroke="#c9a85e" stroke-width="1.6"/>`
+    :c.gl==='big'?`<g fill="#fff" fill-opacity=".25" stroke="#c9a85e" stroke-width="2"><circle cx="43" cy="60" r="7"/><circle cx="57" cy="60" r="7"/></g>`:'';
+  const hat=c.hat?`<ellipse cx="50" cy="44" rx="30" ry="6" fill="${c.hat}"/><ellipse cx="50" cy="44" rx="30" ry="6" fill="#000" opacity=".3"/><path d="M31 43Q44 30 50 8Q54 0 61 6Q58 28 69 43Z" fill="${c.hat}"/><path d="M50 8Q54 0 61 6Q56 7 53 14Q47 32 40 42L31 43Q44 30 50 8Z" fill="#fff" opacity=".18"/>`:'';
+  return `<svg viewBox="0 0 100 110" ${attrs} aria-hidden="true"><path d="M14 112Q18 80 50 78Q82 80 86 112Z" fill="#221d30"/><path d="M50 78Q82 80 86 112H76Q74 86 50 80Z" fill="#fff" opacity=".08"/>${back}<path d="M32 78Q40 79 50 80Q60 79 68 78L74 90Q62 84 50 84Q38 84 26 90Z" fill="#221d30"/><path d="M41 79L50 94L59 79Z" fill="#eeeef2"/><path d="M48 82H52L53.5 93L50 97L46.5 93Z" fill="${H.d}"/><path d="M47.5 87L52.5 85M47 91L53 89" stroke="${H.s}" stroke-width="1.3"/><path d="M64 92h10v6q0 5-5 7q-5-2-5-7z" fill="${H.c}"/><circle cx="50" cy="58" r="17" fill="${c.skin}"/><circle cx="44" cy="60" r="2.3" fill="#1b1230"/><circle cx="56" cy="60" r="2.3" fill="#1b1230"/><circle cx="44.8" cy="59.2" r=".8" fill="#fff"/><circle cx="56.8" cy="59.2" r=".8" fill="#fff"/><circle cx="39.5" cy="66" r="3" fill="#ff7aa8" opacity=".4"/><circle cx="60.5" cy="66" r="3" fill="#ff7aa8" opacity=".4"/>${c.fr?'<g fill="#b8602f" opacity=".7"><circle cx="41" cy="64" r=".9"/><circle cx="44" cy="66" r=".9"/><circle cx="59" cy="64" r=".9"/><circle cx="56" cy="66" r=".9"/></g>':''}<path d="M45.5 69Q50 72.5 54.5 69" stroke="#1b1230" stroke-width="1.7" fill="none" stroke-linecap="round"/>${beard}${front}${c.scar?'<path d="M56 43l-3 4h3l-3 4" stroke="#b5302c" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':''}${gl}${hat}</svg>`;
 }
-function hat(school){const S=SCHOOLS[school];return `<svg class="hat" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="33" rx="17" ry="4" fill="${S.d}"/><path d="M9 33Q16 22 19 6Q21 1 25 4Q24 20 31 33Z" fill="${S.c}"/></svg>`}
+function crest(house){const H=HOUSES[house];return `<svg class="hat" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 5h28v14q0 12-14 18Q6 31 6 19z" fill="${H.d}"/><path d="M10 9h20v10q0 9-10 13Q10 28 10 19z" fill="${H.c}"/><path d="M20 9v23M10 19h20" stroke="${H.s}" stroke-width="2.5"/></svg>`}
 function mon(m){
   const c=m.color,d=m.dark;let g=`<ellipse cx="60" cy="113" rx="36" ry="5" fill="#000" opacity=".35"/>`;
+  if(m.body==='lord'){
+    g+=`<circle cx="60" cy="56" r="52" fill="#5a2a8a" opacity=".3"/><path d="M18 118Q22 70 60 66Q98 70 102 118Z" fill="#15121c"/><path d="M60 66Q98 70 102 118H90Q88 78 60 68Z" fill="#fff" opacity=".07"/><path d="M50 67L60 84L70 67Z" fill="#2e2838"/><ellipse cx="60" cy="42" rx="19" ry="23" fill="#e6e9e1"/><path d="M68 22Q81 34 78 50Q76 62 66 64Q74 48 68 22Z" fill="#b9beb2" opacity=".6"/><path d="M47 40Q52 37 56 41Q52 43 47 40ZM64 41Q68 37 73 40Q68 43 64 41Z" fill="#ff2d55"/><path d="M58 48l-1 4M62 48l1 4" stroke="#8a8f84" stroke-width="1.5" stroke-linecap="round"/><path d="M53 58Q60 60 67 58" stroke="#8a8f84" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M84 100L112 72" stroke="#e8e2cf" stroke-width="3.5" stroke-linecap="round"/><circle cx="112" cy="72" r="4" fill="#6ee08a" opacity=".8"/>`;
+    return `<svg viewBox="0 0 120 120" class="mon" aria-hidden="true">${g}</svg>`;
+  }
+  if(m.body==='snake'){
+    const p='M18 104Q16 86 44 88Q92 92 92 72Q92 54 62 56Q40 58 46 40';
+    g+=`<path d="${p}" stroke="${d}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${p}" stroke="${c}" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="32" rx="21" ry="15" fill="${c}"/><ellipse cx="43" cy="26" rx="8" ry="3" fill="#fff" opacity=".25"/><circle cx="41" cy="30" r="6" fill="${m.eye}"/><circle cx="59" cy="30" r="6" fill="${m.eye}"/><rect x="40" y="25.5" width="2.2" height="9" rx="1.1" fill="#140c22"/><rect x="58" y="25.5" width="2.2" height="9" rx="1.1" fill="#140c22"/><path d="M38 40Q50 47 62 40" stroke="#140c22" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M50 44v7l-3 3M50 51l3 3" stroke="#ff4f6d" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 120 120" class="mon" aria-hidden="true">${g}</svg>`;
+  }
   if(m.wings)g+=`<path d="M40 62Q6 26 2 64Q16 56 20 74Q30 62 40 76Z" fill="${d}"/><path d="M80 62Q114 26 118 64Q104 56 100 74Q90 62 80 76Z" fill="${d}"/>`;
   if(m.legs)for(let i=0;i<4;i++){const y=60+i*10;g+=`<path d="M40 ${y}Q20 ${y-16} 6 ${y+14}M80 ${y}Q100 ${y-16} 114 ${y+14}" stroke="${d}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`}
   if(m.horns)g+=`<path d="M38 42Q26 18 34 8Q40 26 50 34Z" fill="#f4e9d0"/><path d="M82 42Q94 18 86 8Q80 26 70 34Z" fill="#f4e9d0"/>`;
   if(m.ears)g+=`<path d="M32 56L4 40L34 70Z" fill="${c}"/><path d="M88 56L116 40L86 70Z" fill="${c}"/><path d="M28 56L12 47L30 64Z" fill="${d}"/><path d="M92 56L108 47L90 64Z" fill="${d}"/>`;
-  if(m.body==='ghost')g+=`<path d="M28 108V56Q28 20 60 20Q92 20 92 56V108Q84 98 76 108Q68 98 60 108Q52 98 44 108Q36 98 28 108Z" fill="${c}"/><path d="M76 108Q84 98 92 108V56Q92 30 74 23Q84 40 82 70Z" fill="${d}" opacity=".45"/>`;
+  if(m.body==='ghost')g+=`<path d="M28 108V56Q28 20 60 20Q92 20 92 56V108Q84 98 76 108Q68 98 60 108Q52 98 44 108Q36 98 28 108Z" fill="${c}"/><path d="M76 108Q84 98 92 108V56Q92 30 74 23Q84 40 82 70Z" fill="${d}" opacity=".5"/>`;
   else if(m.body==='square')g+=`<rect x="24" y="28" width="72" height="80" rx="12" fill="${c}"/><path d="M80 28H84Q96 28 96 40V96Q96 108 84 108H80Z" fill="${d}" opacity=".5"/><path d="M24 72H60M40 28V44M72 80V108" stroke="${d}" stroke-width="2.5"/>`;
   else g+=`<ellipse cx="60" cy="70" rx="37" ry="39" fill="${c}"/><path d="M70 33Q97 42 97 70Q97 104 64 109Q86 96 86 70Q86 46 70 33Z" fill="${d}" opacity=".45"/>`;
   g+=`<ellipse cx="45" cy="46" rx="11" ry="6" fill="#fff" opacity=".22"/>`;
+  if(m.hood){g+=`<ellipse cx="60" cy="56" rx="19" ry="23" fill="#0b0910"/><path d="M50 66Q60 60 70 66" stroke="#2a2732" stroke-width="3" fill="none"/>`;return `<svg viewBox="0 0 120 120" class="mon" aria-hidden="true">${g}</svg>`}
   const ey=m.body==='square'?52:60,big=m.eyes===1;
   const xs=big?[60]:m.eyes===3?[44,60,76]:m.eyes===4?[42,54,66,78]:[47,73];
   for(const x of xs)g+=`<circle cx="${x}" cy="${ey}" r="${big?12:m.eyes>2?6:8}" fill="${m.eye}"/><circle cx="${x}" cy="${ey+1}" r="${big?5:3}" fill="#140c22"/>`;
   g+=m.teeth?`<path d="M42 82Q60 98 78 82Q60 89 42 82Z" fill="#140c22"/><path d="M47 84L50 90L53 85ZM67 85L70 90L73 84Z" fill="#fff"/>`:`<path d="M48 84Q60 92 72 84" stroke="#140c22" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  if(m.crown)g+=`<path d="M40 30L43 10L52 22L60 6L68 22L77 10L80 30Z" fill="#ffc83d"/><circle cx="60" cy="22" r="3" fill="#ff3d6e"/>`;
   return `<svg viewBox="0 0 120 120" class="mon" aria-hidden="true">${g}</svg>`;
 }
 function scene(){
@@ -262,7 +326,7 @@ function scene(){
   let stars='';for(let i=0;i<80;i++)stars+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*160).toFixed(0)}" r="${(.6+r()*1.8).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.7).toFixed(2)}"/>`;
   const show=st.chars.slice(-8),W=74,x0=600-show.length*W/2;
   const folk=show.map((c,i)=>`<ellipse cx="${x0+i*W+W/2}" cy="214" rx="24" ry="4" fill="#000" opacity=".3"/>`+av(c,`x="${x0+i*W}" y="134" width="${W}" height="81"`)).join('');
-  return `<svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Your newest witches and wizards standing on a moonlit hill">
+  return `<svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Your newest witches and wizards standing on a moonlit hill by the castle">
 <rect width="1200" height="240" fill="#160f2e"/>${stars}
 <circle cx="350" cy="70" r="58" fill="#fff1c1" opacity=".08"/><circle cx="350" cy="70" r="36" fill="#fff1c1"/><circle cx="340" cy="60" r="7" fill="#f0dc9e"/><circle cx="362" cy="82" r="5" fill="#f0dc9e"/><circle cx="335" cy="86" r="3" fill="#f0dc9e"/>
 <path d="M0 190Q200 140 420 178T820 168T1200 160V240H0Z" fill="#271a52"/>
@@ -273,31 +337,31 @@ function scene(){
 
 /* views */
 function tasksView(){
-  return `<p class="lead">Send a character on a task. When it is done you earn coins and a new witch or wizard joins your guild. Matching the school on a task pays double.</p><div class="grid">${TASKS.map(t=>{
-    const S=SCHOOLS[t.school],r=st.run[t.id];
+  return `<p class="lead">Send a character on a task. When it is done you earn coins and a new friend joins your team. A character from the task's house earns double coins.</p><div class="grid">${TASKS.map(t=>{
+    const H=HOUSES[t.house],r=st.run[t.id];
     let foot=`<button class="btn mt" data-send="${t.id}">Send a character</button>`;
     if(r){const c=charById(r.cid),p=Math.min(1,(Date.now()-r.start)/r.dur);
-      foot=`<div class="worker"><div class="cav" style="--sc:${SCHOOLS[c.school].c}">${av(c)}</div><div><b>${fn(c)}</b> is working<div class="bar"><i id="pb-${t.id}" style="width:${p*100}%"></i></div></div><span class="num" id="pt-${t.id}">${Math.ceil((r.dur-(Date.now()-r.start))/1000)} s</span></div>`}
-    return `<article class="card"><div class="trow">${hat(t.school)}<h3>${t.name}</h3></div><div class="meta"><span>${COIN}${Math.round(t.gold*(1+.25*st.up.cauldron))} coins</span><span>${(taskDur(t)/1000).toFixed(0)} s</span><span>+${t.xp} XP</span><span class="chip" style="--sc:${S.c}">${S.n} ×2</span></div>${foot}</article>`;
+      foot=`<div class="worker"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><div><b>${fn(c)}</b> is working<div class="bar"><i id="pb-${t.id}" style="width:${p*100}%"></i></div></div><span class="num" id="pt-${t.id}">${Math.ceil((r.dur-(Date.now()-r.start))/1000)} s</span></div>`}
+    return `<article class="card"><div class="trow">${crest(t.house)}<h3>${t.name}</h3></div><div class="meta"><span>${COIN}${Math.round(t.gold*(1+.25*st.up.cauldron))} coins</span><span>${(taskDur(t)/1000).toFixed(0)} s</span><span>+${t.xp} XP</span><span class="chip" style="--sc:${H.c}">${H.n} ×2</span></div>${foot}</article>`;
   }).join('')}</div>`;
 }
 function monstersView(){
-  return `<p class="lead">Pick up to three characters and battle! Every monster is weak to one school of magic, and spells from that school hit twice as hard. Beat a monster for the first time and you rescue a new character.</p><div class="grid">${MONSTERS.map((m,i)=>{
-    const open=i===0||st.beat[MONSTERS[i-1].id],W=SCHOOLS[m.weak],n=st.beat[m.id]||0;
-    return `<article class="card ${open?'':'locked'}"><div class="mpic">${mon(m)}</div><h3>${open?m.name:'A hidden monster'}</h3>${open?`<div class="meta"><span>Level ${m.lvl}</span><span>${m.hp} HP</span><span>${COIN}${m.gold}</span><span class="chip" style="--sc:${W.c}">Weak to ${W.n}</span></div>${n?`<p class="won">Beaten ${n} ${n>1?'times':'time'}</p>`:''}<button class="btn mt" data-fight="${m.id}">Fight</button>`:`<p class="muted">Beat ${MONSTERS[i-1].name} to find it.</p>`}</article>`;
+  return `<p class="lead">Pick up to three characters and battle! Every monster is weak to one house, and spells from that house hit twice as hard. Beat a monster for the first time and a new friend joins your team.</p><div class="grid">${MONSTERS.map((m,i)=>{
+    const open=i===0||st.beat[MONSTERS[i-1].id],W=HOUSES[m.weak],n=st.beat[m.id]||0;
+    return `<article class="card ${open?'':'locked'}"><div class="mpic">${mon(m)}</div><h3>${open?m.name:'A hidden monster'}</h3>${open?`<div class="meta"><span>Level ${m.lvl}</span><span>${m.hp} HP</span><span>${COIN}${m.gold}</span><span class="chip" style="--sc:${W.c}">Weak to ${W.n}</span></div>${n?`<p class="won">Beaten ${n} ${n>1?'times':'time'}</p>`:''}<button class="btn mt" data-fight="${m.id}">Fight</button>`:`<p class="muted">Beat ${the(MONSTERS[i-1])} to find it.</p>`}</article>`;
   }).join('')}</div>`;
 }
 function shopView(){
   return `<p class="lead">Spend your coins on potions and magic upgrades.</p><div class="grid">${SHOP.map(it=>{
-    const cost=it.cost(),maxed=it.max&&it.lvl()>=it.max;
-    return `<article class="card"><div class="trow"><svg class="shopico" viewBox="0 0 48 48" aria-hidden="true">${ICONS[it.id]}</svg><div><h3>${it.name}</h3><p class="muted">${it.desc}</p></div></div><div class="meta">${it.lvl?`<span>Level ${it.lvl()}${it.max?' of '+it.max:''}</span>`:''}${it.id==='potion'?`<span>You have ${st.potions}</span>`:''}</div><button class="btn alt mt" data-buy="${it.id}" ${st.coins<cost||maxed?'disabled':''}>${maxed?'Fully upgraded':`Buy for ${cost} coins`}</button></article>`;
+    const cost=it.cost(),maxed=(it.max&&it.lvl()>=it.max)||(it.id==='owl'&&allJoined());
+    return `<article class="card"><div class="trow"><svg class="shopico" viewBox="0 0 48 48" aria-hidden="true">${ICONS[it.id]}</svg><div><h3>${it.name}</h3><p class="muted">${it.desc}</p></div></div><div class="meta">${it.lvl?`<span>Level ${it.lvl()}${it.max?' of '+it.max:''}</span>`:''}${it.id==='potion'?`<span>You have ${st.potions}</span>`:''}</div><button class="btn alt mt" data-buy="${it.id}" ${st.coins<cost||maxed?'disabled':''}>${maxed?(it.id==='owl'?'Everyone has joined':'Fully upgraded'):`Buy for ${cost} coins`}</button></article>`;
   }).join('')}</div>`;
 }
 function charsView(){
-  return `<p class="lead">Your guild has ${st.chars.length} characters and has finished ${st.done} ${st.done===1?'task':'tasks'}. Characters level up from tasks and battles.</p><div class="grid">${st.chars.map(c=>{
-    const S=SCHOOLS[c.school],r=Object.entries(st.run).find(([,v])=>v.cid===c.id);
+  return `<p class="lead">You have found ${st.chars.length} of ${HEROES.length} characters and finished ${st.done} ${st.done===1?'task':'tasks'}. Characters level up from tasks and battles.</p><div class="grid">${st.chars.map(c=>{
+    const H=HOUSES[c.house],r=Object.entries(st.run).find(([,v])=>v.cid===c.id);
     const t=r&&TASKS.find(x=>x.id===r[0]);
-    return `<article class="card"><div class="who"><div class="cav" style="--sc:${S.c}">${av(c)}</div><div><h3>${c.name}</h3><span class="chip" style="--sc:${S.c}">${S.n} ${c.kind}</span><p class="muted">Level ${c.lvl}</p></div></div><div class="sline"><span>HP <b>${c.hp}</b></span><span>Attack <b>${c.atk+2*st.up.wand}</b></span><span>Healing <b>${c.mag}</b></span></div><div><span class="status">XP ${c.xp} / ${xpNeed(c.lvl)}</span><div class="bar"><i style="width:${c.xp/xpNeed(c.lvl)*100}%"></i></div></div><p class="status">${t?`Busy: <b>${t.name}</b>`:'Ready for a task or a battle'}</p></article>`;
+    return `<article class="card"><div class="who"><div class="cav" style="--sc:${H.c}">${av(c)}</div><div><h3>${c.name}</h3><span class="chip" style="--sc:${H.c}">${H.n}</span><p class="muted">Level ${c.lvl} ${c.kind}</p></div></div><div class="sline"><span>HP <b>${c.hp}</b></span><span>Attack <b>${c.atk+2*st.up.wand}</b></span><span>Healing <b>${c.mag}</b></span></div><div><span class="status">XP ${c.xp} / ${xpNeed(c.lvl)}</span><div class="bar"><i style="width:${c.xp/xpNeed(c.lvl)*100}%"></i></div></div><p class="status">${t?`Busy: <b>${t.name}</b>`:'Ready for a task or a battle'}</p></article>`;
   }).join('')}</div><div class="foot"><button class="btn ghost" data-reset>Start a new game</button><span>Your game saves by itself in this browser.</span></div>`;
 }
 function render(){
@@ -310,71 +374,69 @@ function render(){
 }
 
 /* modals */
+function newbie(n,line){const H=HOUSES[n.house];return `<div class="newbie"><div class="cav" style="--sc:${H.c}">${av(n)}</div><div><p class="muted">${line}</p><h3>${n.name}</h3><span class="chip" style="--sc:${H.c}">${H.n} · ${H.spell}</span></div></div>`}
 function openModal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;modalOpen=true;const b=$('#mbox button:not([disabled])');if(b)b.focus()}
 function closeModal(){$('#modal').hidden=true;modalOpen=false;pump()}
 function pump(){
   if(modalOpen||battle||!queue.length)return;
-  const q=queue.shift(),n=q.n,S=SCHOOLS[n.school];
-  let top='<h2>The scroll glows!</h2>';
-  if(q.kind==='task')top=`<h2>Task complete!</h2><p><b>${fn(q.c)}</b> ${q.t.done}.</p><p class="gain">${COIN}+${q.gold} coins${q.match?' <span class="x2">School bonus ×2</span>':''}</p>${q.lv?`<p class="lvup">${fn(q.c)} reached level ${q.c.lvl}!</p>`:''}`;
-  openModal(top+`<div class="newbie"><div class="cav" style="--sc:${S.c}">${av(n)}</div><div><p class="muted">A new ${n.kind} joined your guild</p><h3>${n.name}</h3><span class="chip" style="--sc:${S.c}">${S.n} magic · ${S.spell}</span></div></div><button class="btn wide" data-close>Welcome, ${fn(n)}!</button>`);
+  const q=queue.shift(),n=q.n;
+  let top='<h2>An owl swoops in!</h2>';
+  if(q.kind==='task')top=`<h2>Task complete!</h2><p><b>${fn(q.c)}</b> ${q.t.done}.</p><p class="gain">${COIN}+${q.gold} coins${q.match?' <span class="x2">House bonus ×2</span>':''}</p>${q.lv?`<p class="lvup">${fn(q.c)} reached level ${q.c.lvl}!</p>`:''}`;
+  const body=n?newbie(n,`A new ${n.kind} joined your team`):`<p class="lvup">You have found every character! ${fn(q.c)} gets a bonus level instead.</p>`;
+  openModal(top+body+`<button class="btn wide" data-close>${n?`Welcome, ${fn(n)}!`:'Brilliant!'}</button>`);
 }
 function openPicker(tid){
-  pickTask=tid;const t=TASKS.find(x=>x.id===tid),S=SCHOOLS[t.school];
-  const idle=st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.school===t.school)-(a.school===t.school)||b.lvl-a.lvl);
-  openModal(`<h2>${t.name}</h2><p class="muted">Who should do it? A <b style="color:${S.c}">${S.n}</b> character earns double coins.</p>${idle.length?`<div class="pick">${idle.map(c=>`<button class="pc" data-pick="${c.id}"><div class="cav" style="--sc:${SCHOOLS[c.school].c}">${av(c)}</div><b>${fn(c)}</b><span>${SCHOOLS[c.school].n} · Lv ${c.lvl}</span>${c.school===t.school?'<em>×2 coins</em>':''}</button>`).join('')}</div>`:'<p>Everyone is busy right now. Wait for a task to finish.</p>'}<button class="btn ghost" data-close>Cancel</button>`);
+  pickTask=tid;const t=TASKS.find(x=>x.id===tid),H=HOUSES[t.house];
+  const idle=st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.house===t.house)-(a.house===t.house)||b.lvl-a.lvl);
+  openModal(`<h2>${t.name}</h2><p class="muted">Who should do it? A <b style="color:${H.c}">${H.n}</b> character earns double coins.</p>${idle.length?`<div class="pick">${idle.map(c=>`<button class="pc" data-pick="${c.id}"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><b>${fn(c)}</b><span>${HOUSES[c.house].n} · Lv ${c.lvl}</span>${c.house===t.house?'<em>×2 coins</em>':''}</button>`).join('')}</div>`:'<p>Everyone is busy right now. Wait for a task to finish.</p>'}<button class="btn ghost" data-close>Cancel</button>`);
 }
 function startTask(tid,cid){
   const t=TASKS.find(x=>x.id===tid);if(!t||st.run[tid]||busy(cid))return;
   st.run[tid]={cid,start:Date.now(),dur:taskDur(t)};save();render();
 }
-function openParty(mid){
-  fightId=mid;const m=MONSTERS.find(x=>x.id===mid);
-  const idle=st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.school===m.weak)-(a.school===m.weak)||b.lvl-a.lvl);
-  partySel=idle.slice(0,3).map(c=>c.id);drawParty();
-}
+function idleFor(m){return st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.house===m.weak)-(a.house===m.weak)||b.lvl-a.lvl)}
+function openParty(mid){fightId=mid;partySel=idleFor(MONSTERS.find(x=>x.id===mid)).slice(0,3).map(c=>c.id);drawParty()}
 function drawParty(){
-  const m=MONSTERS.find(x=>x.id===fightId),W=SCHOOLS[m.weak];
-  const idle=st.chars.filter(c=>!busy(c.id)).sort((a,b)=>(b.school===m.weak)-(a.school===m.weak)||b.lvl-a.lvl);
-  openModal(`<h2>Battle: ${m.name}</h2><p class="muted">Choose up to 3 characters. ${m.name} is weak to <b style="color:${W.c}">${W.n}</b> magic. Busy characters are away on tasks.</p>${idle.length?`<div class="pick">${idle.map(c=>`<button class="pc" data-toggle="${c.id}" aria-pressed="${partySel.includes(c.id)}"><div class="cav" style="--sc:${SCHOOLS[c.school].c}">${av(c)}</div><b>${fn(c)}</b><span>${SCHOOLS[c.school].n} · Lv ${c.lvl} · ${c.hp} HP</span>${c.school===m.weak?'<em>Super effective</em>':''}</button>`).join('')}</div>`:'<p>Everyone is busy on tasks. Wait for someone to come back.</p>'}<button class="btn" data-go ${partySel.length?'':'disabled'}>Start battle with ${partySel.length} ${partySel.length===1?'character':'characters'}</button><button class="btn ghost" data-close>Not now</button>`);
+  const m=MONSTERS.find(x=>x.id===fightId),W=HOUSES[m.weak],idle=idleFor(m);
+  openModal(`<h2>Battle: ${m.name}</h2><p class="muted">Choose up to 3 characters. ${The(m)} is weak to <b style="color:${W.c}">${W.n}</b>. Busy characters are away on tasks.</p>${idle.length?`<div class="pick">${idle.map(c=>`<button class="pc" data-toggle="${c.id}" aria-pressed="${partySel.includes(c.id)}"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><b>${fn(c)}</b><span>${HOUSES[c.house].n} · Lv ${c.lvl} · ${c.hp} HP</span>${c.house===m.weak?'<em>Super effective</em>':''}</button>`).join('')}</div>`:'<p>Everyone is busy on tasks. Wait for someone to come back.</p>'}<button class="btn" data-go ${partySel.length?'':'disabled'}>Start battle with ${partySel.length} ${partySel.length===1?'character':'characters'}</button><button class="btn ghost" data-close>Not now</button>`);
 }
 
 /* battle */
 function startBattle(){
   const m=MONSTERS.find(x=>x.id===fightId);
   partySel=partySel.filter(id=>!busy(id));if(!partySel.length)return;
-  battle={m,hp:m.hp,party:partySel.map(id=>{const c=charById(id);return {id,hp:c.hp,max:c.hp}}),turn:0,log:[`${m.name} blocks the path!`],over:null,lock:false};
+  battle={m,hp:m.hp,party:partySel.map(id=>{const c=charById(id);return {id,hp:c.hp,max:c.hp}}),turn:0,log:[`${The(m)} blocks the path!`],over:null,lock:false};
   closeModal();drawBattle();
 }
 const log=t=>battle.log.push(t);
 function drawBattle(fx){
-  const B=battle,m=B.m,W=SCHOOLS[m.weak],ar=$('#arena');ar.hidden=false;
+  const B=battle,m=B.m,W=HOUSES[m.weak],ar=$('#arena');ar.hidden=false;
   let ctr='';
   if(B.over==='won'){const R=B.result;
-    ctr=`<div class="box" style="max-width:none"><h2>Victory!</h2><p class="gain">${COIN}+${R.gold} coins</p><p>Every hero in the team earned ${R.xp} XP.${R.ups.length?` <span class="lvup">${R.ups.join(', ')} levelled up!</span>`:''}</p>${R.n?`<div class="newbie"><div class="cav" style="--sc:${SCHOOLS[R.n.school].c}">${av(R.n)}</div><div><p class="muted">You rescued a ${R.n.kind} from the lair</p><h3>${R.n.name}</h3><span class="chip" style="--sc:${SCHOOLS[R.n.school].c}">${SCHOOLS[R.n.school].n} magic</span></div></div>`:''}<button class="btn wide" data-leave>Back to the castle</button></div>`}
-  else if(B.over)ctr=`<div class="box" style="max-width:none"><h2>${B.over==='lost'?'Your team fainted':'You got away'}</h2><p class="muted">${B.over==='lost'?'They are safe at home and fully healed. Level them up with tasks, buy potions, and try again.':'Your team flew home on their brooms, safe and sound.'}</p><button class="btn wide" data-leave>Back to the castle</button></div>`;
-  else if(B.lock)ctr=`<p class="turn">${m.name} is attacking…</p>`;
-  else{const c=charById(B.party[B.turn].id),S=SCHOOLS[c.school],a=c.atk+2*st.up.wand,sup=c.school===m.weak;
-    ctr=`<p class="turn"><b>${fn(c)}</b>, it is your turn!</p><div class="acts"><button class="btn" data-act="spell">${S.spell}<small>${sup?(a*2)+' to '+((a+3)*2)+' damage, super effective':a+' to '+(a+3)+' damage'}</small></button><button class="btn alt" data-act="heal">Healing Light<small>heals ${c.mag*2}+ HP</small></button><button class="btn alt" data-act="potion" ${st.potions?'':'disabled'}>Potion<small>${st.potions} left, heals 50</small></button><button class="btn ghost" data-act="run">Run away</button></div>`}
+    ctr=`<div class="box" style="max-width:none"><h2>Victory!</h2><p class="gain">${COIN}+${R.gold} coins</p><p>Every hero in the team earned ${R.xp} XP.${R.ups.length?` <span class="lvup">${R.ups.join(', ')} levelled up!</span>`:''}</p>${R.n?newbie(R.n,`${fn(R.n)} saw the battle and joined your team`):''}<button class="btn wide" data-leave>Back to the castle</button></div>`}
+  else if(B.over)ctr=`<div class="box" style="max-width:none"><h2>${B.over==='lost'?'Your team fainted':'You got away'}</h2><p class="muted">${B.over==='lost'?'They are safe in the hospital wing and fully healed. Level them up with tasks, buy potions, and try again.':'Your team flew back to the castle on their broomsticks.'}</p><button class="btn wide" data-leave>Back to the castle</button></div>`;
+  else if(B.lock)ctr=`<p class="turn">${The(m)} is attacking…</p>`;
+  else{const c=charById(B.party[B.turn].id),H=HOUSES[c.house],a=c.atk+2*st.up.wand,sup=c.house===m.weak;
+    ctr=`<p class="turn"><b>${fn(c)}</b>, it is your turn!</p><div class="acts"><button class="btn" data-act="spell">${H.spell}<small>${sup?(a*2)+' to '+((a+3)*2)+' damage (×2)':a+' to '+(a+3)+' damage'}</small></button><button class="btn alt" data-act="heal">Episkey<small>heals ${c.mag*2}+ HP</small></button><button class="btn alt" data-act="potion" ${st.potions?'':'disabled'}>Potion<small>${st.potions} left, heals 50</small></button><button class="btn ghost" data-act="run">Run away</button></div>`}
   ar.innerHTML=`<div class="ar"><div class="foe" id="foe"><div>${mon(m)}</div><div><h2>${m.name}</h2><div class="meta"><span>Level ${m.lvl}</span><span class="chip" style="--sc:${W.c}">Weak to ${W.n}</span></div><div class="bar foe"><i style="width:${B.hp/m.hp*100}%"></i></div><p class="num">${B.hp} / ${m.hp} HP</p></div></div>
-<div class="party">${B.party.map((p,i)=>{const c=charById(p.id);return `<div class="hero ${i===B.turn&&!B.over&&!B.lock?'on':''} ${p.hp<=0?'ko':''}" id="hero-${p.id}"><div class="cav" style="--sc:${SCHOOLS[c.school].c}">${av(c)}</div><b>${fn(c)}</b><div class="bar hp"><i style="width:${p.hp/p.max*100}%"></i></div><span class="num">${p.hp<=0?'Knocked out':p.hp+' / '+p.max}</span></div>`}).join('')}</div>
+<div class="party">${B.party.map((p,i)=>{const c=charById(p.id);return `<div class="hero ${i===B.turn&&!B.over&&!B.lock?'on':''} ${p.hp<=0?'ko':''}" id="hero-${p.id}"><div class="cav" style="--sc:${HOUSES[c.house].c}">${av(c)}</div><b>${fn(c)}</b><div class="bar hp"><i style="width:${p.hp/p.max*100}%"></i></div><span class="num">${p.hp<=0?'Knocked out':p.hp+' / '+p.max}</span></div>`}).join('')}</div>
 <div class="ctrl">${ctr}</div><ol class="log" aria-live="polite">${B.log.slice(-5).reverse().map(l=>`<li>${l}</li>`).join('')}</ol></div>`;
   if(fx){const e=document.getElementById(fx);if(e){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}}
   const f=ar.querySelector('.acts .btn,[data-leave]');if(f)f.focus({preventScroll:true});
 }
 function act(type){
   const B=battle;if(!B||B.lock||B.over)return;
-  const h=B.party[B.turn],c=charById(h.id),S=SCHOOLS[c.school];let fx=null;
-  if(type==='run'){B.over='ran';log('Your team flies away on their brooms!');drawBattle();return}
+  const h=B.party[B.turn],c=charById(h.id),H=HOUSES[c.house];let fx=null;
+  if(type==='run'){B.over='ran';log('Your team flies away on their broomsticks!');drawBattle();return}
   if(type==='spell'){
-    let dmg=c.atk+2*st.up.wand+rnd(4);const sup=c.school===B.m.weak;if(sup)dmg*=2;
+    let dmg=c.atk+2*st.up.wand+rnd(4);const sup=c.house===B.m.weak;if(sup)dmg*=2;
     B.hp=Math.max(0,B.hp-dmg);fx='foe';
-    log(`${fn(c)} casts ${S.spell} for ${dmg} damage.${sup?' Super effective!':''}`);
+    log(`${fn(c)} casts ${H.spell} for ${dmg} damage.${sup?' Super effective!':''}`);
   }else{
     if(type==='potion'){if(st.potions<1)return;st.potions--;save();render()}
     const tgt=B.party.filter(p=>p.hp>0).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
     const got=Math.min(tgt.max-tgt.hp,type==='potion'?50:c.mag*2+rnd(5));tgt.hp+=got;
-    log(`${fn(c)} ${type==='potion'?'shares a potion':'casts Healing Light'}: ${fn(charById(tgt.id))} gets +${got} HP.`);
+    log(`${fn(c)} ${type==='potion'?'shares a potion':'casts Episkey'}: ${fn(charById(tgt.id))} gets +${got} HP.`);
   }
   if(B.hp<=0){win();return}
   let n=B.turn+1;while(n<B.party.length&&B.party[n].hp<=0)n++;
@@ -386,7 +448,7 @@ function monsterTurn(){
   const tgt=pick(B.party.filter(p=>p.hp>0)),big=Math.random()<.2,nm=fn(charById(tgt.id));
   let dmg=B.m.atk+rnd(4);if(big)dmg=Math.round(dmg*1.5);
   tgt.hp=Math.max(0,tgt.hp-dmg);
-  log(big?`${B.m.name} uses a mighty attack! ${nm} loses ${dmg} HP.`:`${B.m.name} attacks ${nm} for ${dmg} damage.`);
+  log(big?`${The(B.m)} uses a mighty attack! ${nm} loses ${dmg} HP.`:`${The(B.m)} attacks ${nm} for ${dmg} damage.`);
   if(tgt.hp<=0)log(`${nm} is knocked out!`);
   B.lock=false;
   if(B.party.every(p=>p.hp<=0)){B.over='lost';log('The whole team is knocked out.');drawBattle();return}
@@ -398,15 +460,15 @@ function win(){
   const xp=m.lvl*10,ups=[];
   B.party.forEach(p=>{const c=charById(p.id);if(c&&gainXp(c,xp))ups.push(fn(c))});
   B.result={gold:m.gold,xp,ups,n:isNew?recruit():null};B.over='won';
-  log(`${m.name} is defeated!`);save();render();drawBattle('foe');
+  log(`${The(m)} is defeated!`);save();render();drawBattle('foe');
 }
 function endBattle(){battle=null;$('#arena').hidden=true;$('#arena').innerHTML='';render();pump()}
 function buy(id){
   const it=SHOP.find(x=>x.id===id),cost=it.cost();
-  if(st.coins<cost||(it.max&&it.lvl()>=it.max))return;
+  if(st.coins<cost||(it.max&&it.lvl()>=it.max)||(id==='owl'&&allJoined()))return;
   st.coins-=cost;
   if(id==='potion')st.potions++;
-  else if(id==='scroll')queue.push({kind:'scroll',n:recruit()});
+  else if(id==='owl')queue.push({kind:'owl',n:recruit()});
   else st.up[id]++;
   save();render();pump();
 }
@@ -421,14 +483,17 @@ function tick(){
     if(p>=1){
       delete st.run[tid];changed=true;
       const t=TASKS.find(x=>x.id===tid),c=charById(r.cid);if(!t||!c)continue;
-      const match=c.school===t.school,gold=Math.round(t.gold*(1+.25*st.up.cauldron)*(match?2:1));
+      const match=c.house===t.house,gold=Math.round(t.gold*(1+.25*st.up.cauldron)*(match?2:1));
       st.coins+=gold;st.done++;
-      const lv=gainXp(c,t.xp);
-      queue.push({kind:'task',c,t,gold,match,lv,n:recruit()});
+      let lv=gainXp(c,t.xp);
+      const n=recruit();
+      if(!n){levelUp(c);lv++}
+      queue.push({kind:'task',c,t,gold,match,lv,n});
     }
   }
   if(changed){save();render();pump()}
 }
+function closeModalSilently(){$('#modal').hidden=true;modalOpen=false}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.tab){tab=d.tab;render()}
@@ -446,15 +511,14 @@ document.addEventListener('click',e=>{
     else{d.armed='1';b.textContent='Tap again to erase your game'}
   }
 });
-function closeModalSilently(){$('#modal').hidden=true;modalOpen=false}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen)closeModal()});
 
 function start(data){
-  let s=data&&Array.isArray(data.chars)?data:null;
+  let s=data&&data.v===2&&Array.isArray(data.chars)?data:null;
   if(!s){try{const raw=localStorage.getItem(KEY);if(raw)s=JSON.parse(raw)}catch(e){}}
-  if(s&&Array.isArray(s.chars)&&s.chars.length){
+  if(s&&s.v===2&&Array.isArray(s.chars)&&s.chars.length){
     st=s;st.up=Object.assign({wand:0,broom:0,cauldron:0},st.up||{});st.beat=st.beat||{};st.run=st.run||{};st.done=st.done||0;st.potions=st.potions||0;
-  }else fresh();
+  }else{fresh();save()}
   window.claude?.hot?.snapshot?.(()=>st);
   render();tick();setInterval(tick,200);
 }
