@@ -13,6 +13,6 @@ A fan-made Harry Potter browser game in 3D. Open `index.html` to play. Nothing t
 - **Monsters:** turn-based battles with up to 3 characters, from a Cornish Pixie up to Lord Voldemort.
 - **Shop:** potions, better wands, swift boots, a golden cauldron and owl invitations.
 
-Your game saves automatically in your browser.
+Your game saves by itself and remembers your progress: coins, characters, chores, monsters beaten, portals found and where you stand in the castle. On claude.ai it saves to your account, so it works on any device. Opened as a plain file, it saves in your browser.
 
 Fan-made for fun; not connected with the official Harry Potter books, films or games.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Magic of Witches and Wizards</title>
-<meta name="claude:search" content="A fan-made Harry Potter style game in 3D where you play as Hermione, Harry, Ron or friends you unlock. Explore a 3D castle with towers, a Great Hall, a Library up the Grand Staircase, spiral tower stairs, castle walls and Dungeons. Glowing portals are hidden all over the castle: find one and step in to play its chore as a mini-game, like feeding owls, catching the Golden Snitch or brewing a potion. Each chore earns coins and a new character. Also has turn-based creature battles and a shop.">
+<meta name="claude:search" content="A fan-made Harry Potter style game in 3D where you play as Hermione, Harry, Ron or friends you unlock. Explore a 3D castle with towers, a Great Hall, a Library up the Grand Staircase, spiral tower stairs, castle walls and Dungeons. Glowing portals are hidden all over the castle: find one and step in to play its chore as a mini-game, like feeding owls, catching the Golden Snitch or brewing a potion. Each chore earns coins and a new character. Also has turn-based creature battles and a shop. Progress saves by itself to your account: coins, characters, chores, monsters beaten, portals found and where you stand in the castle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -320,7 +320,78 @@ const me=()=>charById(st.player)||st.chars[0];
 const chore=id=>CHORES.find(c=>c.id===id);
 const xpNeed=l=>l*20;
 const allJoined=()=>st.heroIdx>=HEROES.length;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+/* saving: this device (localStorage) + your account (cloud), whichever works */
+const CLOUD={s:'off',doc:null,busy:false,dirty:false,tm:0,due:0,fail:0,lastJ:'',fromStore:false,waitUI:false,timer:0,px:0,pz:0,pt:0};
+function snapPos(){
+  if(!G||!CASTLE)return;const p=G===CASTLE?{x:G.px,z:G.pz}:G.from?{x:G.from.x+.5,z:G.from.z+.5}:null;
+  if(p)st.pos={x:Math.round(p.x*100)/100,z:Math.round(p.z*100)/100};st.yaw=Math.round(cam3.yawT*1000)/1000;
+}
+function save(kind){
+  if(kind!=='boot'){snapPos();st.t=Date.now()}
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  if(kind==='boot')return;
+  CLOUD.dirty=true;cloudSoon(kind==='pos'?15000:1500);
+}
+function cloudSoon(ms){
+  if(CLOUD.s!=='on')return;const due=Date.now()+ms;if(CLOUD.tm&&CLOUD.due<=due)return;
+  clearTimeout(CLOUD.tm);CLOUD.due=due;CLOUD.tm=setTimeout(()=>{CLOUD.tm=0;cloudPush()},ms);
+}
+async function cloudPush(){
+  if(CLOUD.s!=='on'||!CLOUD.dirty||!st.player)return;
+  if(CLOUD.busy){cloudSoon(1500);return}
+  clearTimeout(CLOUD.tm);CLOUD.tm=0;
+  const j=JSON.stringify(st);CLOUD.dirty=false;if(j===CLOUD.lastJ)return;
+  CLOUD.busy=true;let retry=0;
+  try{await CLOUD.doc.set({v:2,t:st.t||0,save:j});CLOUD.lastJ=j;CLOUD.fail=0}
+  catch(e){const c=e&&e.code;
+    if(['invalid_argument','quota_exceeded','revoked','not_granted','capability_disabled','capability_removed','transform_error'].includes(c))CLOUD.s='off';
+    else{CLOUD.dirty=true;retry=Math.min(60000,3000*2**CLOUD.fail++)}}
+  CLOUD.busy=false;
+  if(CLOUD.dirty)cloudSoon(retry||1500);
+}
+const score=s=>(s.done||0)+Object.keys(s.beat||{}).length+(s.chars||[]).length/100;
+async function cloudInit(){
+  const C=window.claude;if(!C||typeof C.use!=='function')return;
+  CLOUD.s='wait';CLOUD.timer=setTimeout(cloudSlow,10000);
+  try{
+    const [db,user]=await Promise.all([C.use('db'),C.use('user')]);
+    const id=db&&user?await user.id():null;
+    if(!id){cloudOff();return}
+    CLOUD.doc=db.doc('data/users/'+id+'/game');
+    let done=false,un=null;
+    un=CLOUD.doc.onSnapshot(snap=>{if(done||snap.metadata.fromCache)return;done=true;if(un)un();cloudGot(snap)},()=>{if(!done){done=true;cloudOff()}});
+    if(done)un();
+  }catch(e){cloudOff()}
+}
+function cloudOff(){CLOUD.s='off';cloudSlow()}
+function cloudSlow(){clearTimeout(CLOUD.timer);if(CLOUD.waitUI){CLOUD.waitUI=false;closeModalSilently();if(!st.player)openChooser(true)}}
+function cloudGot(snap){
+  let cs=null,raw='';
+  if(snap.exists){try{const d=snap.data();raw=typeof d.save==='string'?d.save:'';cs=raw?JSON.parse(raw):null}catch(e){cs=null}}
+  if(!(cs&&cs.v===2&&Array.isArray(cs.chars)&&cs.chars.length))cs=null;
+  CLOUD.s='on';
+  const busy=!!battle||(!!G&&G!==CASTLE);
+  const take=!!cs&&!busy&&(CLOUD.fromStore?(cs.t||0)>(st.t||0):score(cs)>=score(st));
+  if(take){CLOUD.lastJ=raw;CLOUD.dirty=false;adopt(cs)}
+  else{if(cs&&(cs.t||0)===(st.t||0)&&!CLOUD.dirty)CLOUD.lastJ=JSON.stringify(st);
+    if(CLOUD.dirty||(CLOUD.fromStore&&(!cs||(cs.t||0)!==(st.t||0)))){CLOUD.dirty=true;cloudSoon(500)}
+    cloudSlow()}
+}
+function adopt(s){
+  const wait=CLOUD.waitUI;CLOUD.waitUI=false;clearTimeout(CLOUD.timer);
+  loadState(s);queue=[];partySel=[];
+  if(CASTLE){ensurePortals();syncPortals();placeSaved();if(!wait)flash()}
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  if(modalOpen)closeModalSilently();
+  render();
+  if(!st.player)openChooser(true);else toast(`Welcome back, ${fn(me())}! Your progress is loaded.`);
+}
+function loadState(s){
+  if(!(s&&s.v===2&&Array.isArray(s.chars)&&s.chars.length))return false;
+  st=s;st.up=Object.assign({wand:0,broom:0,cauldron:0},st.up||{});st.beat=st.beat||{};st.done=st.done||0;st.potions=st.potions||0;st.cdone=st.cdone||{};st.player=st.player||0;
+  st.portals=Array.isArray(st.portals)?st.portals.filter(p=>p&&chore(p.c)):[];delete st.quest;delete st.run;
+  return true;
+}
 function levelUp(c){c.lvl++;c.hp+=8;c.atk+=2;c.mag+=2}
 function recruit(){
   if(allJoined())return null;
@@ -615,6 +686,7 @@ function buildCastle(){
   /* every flat spot you can walk to, for placing portals */
   const seen=new Uint8Array(w.W*w.D),q=[[Math.floor(START.x),Math.floor(START.z)]];seen[q[0][1]*w.W+q[0][0]]=1;
   for(let k=0;k<q.length;k++){const [x,z]=q[k];for(const [dx,dz] of N4){const nx=x+dx,nz=z+dz,n=cellAt(w,nx,nz);if(!n||n.t==='x'||seen[nz*w.W+nx]||!edgeOK(w,x,z,dx,dz))continue;seen[nz*w.W+nx]=1;q.push([nx,nz])}}
+  w.reach=seen;
   SPOTS=q.filter(([x,z])=>{const c=w.g[z][x];if(c.t!=='f')return false;let n=0;for(const [dx,dz] of N4){const o=cellAt(w,x+dx,z+dz);if(o&&o.t==='f'&&o.h===c.h)n++}return n>=2}).map(([x,z])=>({x,z,h:w.g[z][x].h}));
   return w;
 }
@@ -883,6 +955,15 @@ function flash(){const f=$('#flash');f.classList.remove('go');void f.offsetWidth
 function enterCastle(x,z){
   G=CASTLE;CASTLE.group.visible=true;G.px=x;G.pz=z;G.py=gh(G,x,z)??0;G.path=[];G.cool=false;G.autoBook=false;hudCache='';clearFx();updCam(0,true);
 }
+function okPos(p){
+  if(!p||!CASTLE||!isFinite(p.x)||!isFinite(p.z))return false;const i=Math.floor(p.x),j=Math.floor(p.z);
+  return i>=0&&j>=0&&i<CASTLE.W&&j<CASTLE.D&&!!CASTLE.reach[j*CASTLE.W+i]&&gh(CASTLE,p.x,p.z)!==null;
+}
+function placeSaved(){
+  const p=okPos(st.pos)?st.pos:START;cam3.yaw=cam3.yawT=isFinite(st.yaw)?st.yaw:0;cam3.over=false;
+  if(G&&G!==CASTLE){SCN.remove(G.group);disposeGroup(G.group)}
+  enterCastle(p.x,p.z);CLOUD.px=p.x;CLOUD.pz=p.z;CLOUD.pt=performance.now();
+}
 function enterChore(i){
   const p=st.portals[i];if(!p)return;
   const w=buildChore(p.c);w.from={x:p.x,z:p.z};CASTLE.group.visible=false;SCN.add(w.group);
@@ -917,6 +998,7 @@ function updCastle(){
   if(G.cool&&nd>1.3)G.cool=false;
   G.near=nd<6?near:null;
   if(!G.cool&&near!==null&&nd<.6&&!modalOpen&&!battle){enterChore(near);return}
+  if(Math.hypot(G.px-CLOUD.px,G.pz-CLOUD.pz)>2&&performance.now()-CLOUD.pt>4000){CLOUD.px=G.px;CLOUD.pz=G.pz;CLOUD.pt=performance.now();save('pos')}
   G.nearBook=Math.hypot(G.px-(LECT.x+.5),G.pz-(LECT.z+.5))<1.9&&Math.abs(G.py-3)<.8;
   if(G.nearBook&&G.autoBook&&!modalOpen){G.autoBook=false;openBook()}
 }
@@ -1052,7 +1134,7 @@ function charsView(){
   return `<p class="lead">You have found ${st.chars.length} of ${HEROES.length} characters and finished ${st.done} ${st.done===1?'chore':'chores'}. Pick who you want to be. The character you play as gets the XP from chores.</p><div class="grid">${st.chars.map(c=>{
     const H=HOUSES[c.house],you=c.id===me().id;
     return `<article class="card ${you?'you':''}"><div class="who"><div class="cav" style="--sc:${H.c}">${av(c)}</div><div><h3>${c.name}</h3><span class="chip" style="--sc:${H.c}">${H.n}</span><p class="muted">Level ${c.lvl} ${c.kind}</p></div></div><div class="sline"><span>HP <b>${c.hp}</b></span><span>Attack <b>${c.atk+2*st.up.wand}</b></span><span>Healing <b>${c.mag}</b></span></div><div><span class="status">XP ${c.xp} / ${xpNeed(c.lvl)}</span><div class="bar"><i style="width:${c.xp/xpNeed(c.lvl)*100}%"></i></div></div>${you?'<p class="youare">You are playing as this character</p>':`<button class="btn ghost mt" data-be="${c.id}">Play as ${fn(c)}</button>`}</article>`;
-  }).join('')}</div><div class="foot"><button class="btn ghost" data-reset>Start a new game</button><span>Your game saves by itself in this browser.</span></div>`;
+  }).join('')}</div><div class="foot"><button class="btn ghost" data-reset>Start a new game</button><span>${CLOUD.s==='on'?'Your game saves by itself to your account, so it is here next time.':'Your game saves by itself in this browser.'}</span></div>`;
 }
 function renderStats(){
   $('#coins').textContent=st.coins;$('#nchars').textContent=st.chars.length;$('#npot').textContent=st.potions;
@@ -1212,17 +1294,18 @@ window.addEventListener('blur',()=>keys.clear());
 function start(data){
   let s=data&&data.v===2&&Array.isArray(data.chars)?data:null;
   if(!s){try{const raw=localStorage.getItem(KEY);if(raw)s=JSON.parse(raw)}catch(e){}}
-  if(s&&s.v===2&&Array.isArray(s.chars)&&s.chars.length){
-    st=s;st.up=Object.assign({wand:0,broom:0,cauldron:0},st.up||{});st.beat=st.beat||{};st.done=st.done||0;st.potions=st.potions||0;st.cdone=st.cdone||{};st.player=st.player||0;
-    st.portals=Array.isArray(st.portals)?st.portals.filter(p=>p&&chore(p.c)):[];delete st.quest;delete st.run;
-  }else fresh();
+  CLOUD.fromStore=loadState(s);
+  if(!CLOUD.fromStore)fresh();
   window.claude?.hot?.snapshot?.(()=>st);
-  if(init3D()){CASTLE=buildCastle();ensurePortals();syncPortals();enterCastle(START.x,START.z);cam3.pos=new THREE.Vector3(30,46,98);cam3.look=new THREE.Vector3(30,0,24);cam3.intro=2.6}
+  if(init3D()){CASTLE=buildCastle();ensurePortals();syncPortals();placeSaved();cam3.pos=new THREE.Vector3(30,46,98);cam3.look=new THREE.Vector3(30,0,24);cam3.intro=2.6}
   else $('#nogl').hidden=false;
-  save();render();
-  if(!st.player)openChooser(true);
+  save('boot');render();
+  cloudInit();
+  if(!st.player){if(CLOUD.s==='wait'){openModal('<h2>Opening your spell book…</h2><p class="muted">Looking for your saved game.</p>');CLOUD.waitUI=true}else openChooser(true)}
+  else if(CLOUD.fromStore)toast(`Welcome back, ${fn(me())}!`);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G===CASTLE&&Math.hypot(G.px-CLOUD.px,G.pz-CLOUD.pz)>.3){CLOUD.px=G.px;CLOUD.pz=G.pz;save('pos')}cloudPush()}});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(P3){P3.key='';setAvatar(me())}syncPortals()});
-  if(/[?&]debug/.test(location.search))window.__g={get G(){return G},get st(){return st},get CASTLE(){return CASTLE},cam3,tp(x,z){G.px=x;G.pz=z;G.py=gh(G,x,z)??G.py;G.path=[]},enter:i=>enterChore(i),step(n){for(let i=0;i<n;i++)update(.05)},gh:(x,z)=>gh(G,x,z),bfs:(a,b,c,d)=>bfs(G,a,b,c,d),areaAt,get spots(){return SPOTS}};
+  if(/[?&]debug/.test(location.search))window.__g={get G(){return G},get st(){return st},get CASTLE(){return CASTLE},cam3,tp(x,z){G.px=x;G.pz=z;G.py=gh(G,x,z)??G.py;G.path=[]},enter:i=>enterChore(i),step(n){for(let i=0;i<n;i++)update(.05)},gh:(x,z)=>gh(G,x,z),bfs:(a,b,c,d)=>bfs(G,a,b,c,d),areaAt,get spots(){return SPOTS},CLOUD,save};
 }
 const hot=window.claude?.hot;
 if(hot&&hot.ready)hot.ready(start);else start(hot?.data??{});
